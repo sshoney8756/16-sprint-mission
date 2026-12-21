@@ -62,14 +62,11 @@ public class BasicChannelService implements ChannelService {
         if (users.size() != distinctUserIds.size()) {
             throw new IllegalArgumentException("비공개 채널에 가입 될 사용자 중 존재하지 않는 사용자가 포함되어 있습니다.");
         }
+
         channelRepository.save(channel);
 
-        List<ReadStatus> readStatuses = new ArrayList<>();
-        users.forEach(user -> {
-            ReadStatus readStatus = new ReadStatus(user, channel);
-            readStatusRepository.save(readStatus);
-            readStatuses.add(readStatus);
-        });
+        List<ReadStatus> readStatuses = users.stream().map(user -> new ReadStatus(user, channel)).toList();
+        readStatusRepository.saveAll(readStatuses);
 
         return channelMapper.toDto(channel, readStatuses, List.of());
     }
