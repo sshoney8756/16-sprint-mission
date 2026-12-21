@@ -88,12 +88,14 @@ public class BasicUserService implements UserService {
         String newPassword = updateRequest.newPassword();
 
         userRepository.findByUsername(newName).ifPresent((existingUser) -> {
-            if (!existingUser.getId().equals(userId))
+            if (!existingUser.getId().equals(userId)) {
                 throw new IllegalArgumentException("이미 수정할 이름과 같은 이름의 사용자가 존재합니다. 이름: %s".formatted(existingUser.getUsername()));
+            }
         });
         userRepository.findByEmail(newEmail).ifPresent((existingUser) -> {
-            if (!existingUser.getId().equals(userId))
+            if (!existingUser.getId().equals(userId)) {
                 throw new IllegalArgumentException("이미 수정할 이메일과 같은 이메일의 사용자가 존재합니다. 이메일: %s".formatted(existingUser.getEmail()));
+            }
         });
 
         user.update(newName, newEmail, newPassword);

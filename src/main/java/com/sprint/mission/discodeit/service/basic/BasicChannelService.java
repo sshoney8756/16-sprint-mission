@@ -90,7 +90,9 @@ public class BasicChannelService implements ChannelService {
     public ChannelDto update(UUID id, PublicChannelUpdateRequest updateRequest) {
         Channel channel = channelRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("수정할 채널이 존재하지 않습니다."));
-        if (channel.getType() == ChannelType.PRIVATE) throw new IllegalArgumentException("비공개 채널은 수정할 수 없습니다.");
+        if (channel.getType() == ChannelType.PRIVATE) {
+            throw new IllegalArgumentException("비공개 채널은 수정할 수 없습니다.");
+        }
 
         String newName = updateRequest.newName();
         String newDescription = updateRequest.newDescription();
