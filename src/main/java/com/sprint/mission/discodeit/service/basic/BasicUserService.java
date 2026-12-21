@@ -42,23 +42,23 @@ public class BasicUserService implements UserService {
         String email = createRequest.email();
         String password = createRequest.password();
 
-        this.userRepository.findByUsername(name).ifPresent((existingUser) -> {
+        userRepository.findByUsername(name).ifPresent((existingUser) -> {
             throw new IllegalArgumentException("이미 같은 이름의 사용자가 존재합니다. 이름: %s".formatted(existingUser.getUsername()));
         });
-        this.userRepository.findByEmail(email).ifPresent((existingUser) -> {
+        userRepository.findByEmail(email).ifPresent((existingUser) -> {
             throw new IllegalArgumentException("이미 같은 이메일의 사용자가 존재합니다. 이메일: %s".formatted(existingUser.getEmail()));
         });
 
         User user = new User(name, email, password);
 
         if (profileImage != null && !profileImage.isEmpty()) {
-            BinaryContent binaryContent = this.binaryContentService.createEntity(profileImage);
+            BinaryContent binaryContent = binaryContentService.createEntity(profileImage);
             user.setProfile(binaryContent);
         }
-        this.userRepository.save(user);
+        userRepository.save(user);
 
         UserStatus userStatus = new UserStatus(user, Instant.now());
-        this.userStatusRepository.save(userStatus);
+        userStatusRepository.save(userStatus);
 
         return userMapper.toDto(user);
     }
@@ -66,7 +66,7 @@ public class BasicUserService implements UserService {
     @Override
     @Transactional(readOnly = true)
     public UserDto findById(UUID id) {
-        User user = this.userRepository.findById(id)
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("사용자가 존재하지 않습니다."));
         return userMapper.toDto(user);
     }
@@ -75,23 +75,23 @@ public class BasicUserService implements UserService {
     @Override
     public PageResponse<UserDto> findAll(Instant requestCursor, Pageable pageable) {
         Instant cursor = requestCursor != null ? requestCursor : Instant.now();
-        Slice<User> slice = this.userRepository.findAllByCreatedAtLessThanOrderByCreatedAtDesc(cursor, pageable);
+        Slice<User> slice = userRepository.findAllByCreatedAtLessThanOrderByCreatedAtDesc(cursor, pageable);
         return pageableMapper.toPageResponse(slice, BaseEntity::getCreatedAt, userMapper::toDto);
     }
 
     @Override
     public UserDto update(UUID userId, UserUpdateRequest updateRequest, MultipartFile profileImage) {
-        User user = this.userRepository.findById(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("수정할 사용자가 존재하지 않습니다."));
         String newName = updateRequest.newUsername();
         String newEmail = updateRequest.newEmail();
         String newPassword = updateRequest.newPassword();
 
-        this.userRepository.findByUsername(newName).ifPresent((existingUser) -> {
+        userRepository.findByUsername(newName).ifPresent((existingUser) -> {
             if (!existingUser.getId().equals(userId))
                 throw new IllegalArgumentException("이미 수정할 이름과 같은 이름의 사용자가 존재합니다. 이름: %s".formatted(existingUser.getUsername()));
         });
-        this.userRepository.findByEmail(newEmail).ifPresent((existingUser) -> {
+        userRepository.findByEmail(newEmail).ifPresent((existingUser) -> {
             if (!existingUser.getId().equals(userId))
                 throw new IllegalArgumentException("이미 수정할 이메일과 같은 이메일의 사용자가 존재합니다. 이메일: %s".formatted(existingUser.getEmail()));
         });
@@ -99,7 +99,7 @@ public class BasicUserService implements UserService {
         user.update(newName, newEmail, newPassword);
 
         if (profileImage != null && !profileImage.isEmpty()) {
-            BinaryContent binaryContent = this.binaryContentService.createEntity(profileImage);
+            BinaryContent binaryContent = binaryContentService.createEntity(profileImage);
             user.setProfile(binaryContent);
         }
         return userMapper.toDto(user);
@@ -107,14 +107,14 @@ public class BasicUserService implements UserService {
 
     @Override
     public void delete(UUID id) {
-        User user = this.userRepository.findById(id)
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("삭제할 사용자가 존재하지 않습니다."));
 
         if (user.getProfile() != null) {
             user.setProfile(null);
         }
 
-        this.readStatusRepository.deleteAll(this.readStatusRepository.findAllByUserId(id));
-        this.userRepository.delete(user);
+        readStatusRepository.deleteAll(readStatusRepository.findAllByUserId(id));
+        userRepository.delete(user);
     }
 }

@@ -34,7 +34,7 @@ public class ReadStatus extends BaseUpdatableEntity {
     }
 
     public void update(Instant newLastReadAt) {
-        if (newLastReadAt != null && !newLastReadAt.equals(this.lastReadAt)) {
+        if (newLastReadAt != null && !newLastReadAt.equals(lastReadAt)) {
             this.lastReadAt = newLastReadAt;
         }
     }

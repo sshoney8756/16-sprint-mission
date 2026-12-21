@@ -42,13 +42,13 @@ public class User extends BaseUpdatableEntity {
     }
 
     public void update(String newUserName, String newEmail, String newPassword) {
-        if (newUserName != null && !newUserName.equals(this.username)) {
+        if (newUserName != null && !newUserName.equals(username)) {
             this.username = newUserName;
         }
-        if (newEmail != null && !newEmail.equals(this.email)) {
+        if (newEmail != null && !newEmail.equals(email)) {
             this.email = newEmail;
         }
-        if (newPassword != null && !newPassword.equals(this.password)) {
+        if (newPassword != null && !newPassword.equals(password)) {
             this.password = newPassword;
         }
     }

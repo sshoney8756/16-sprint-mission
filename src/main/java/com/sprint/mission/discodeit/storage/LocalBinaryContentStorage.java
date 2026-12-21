@@ -45,7 +45,7 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
 
     @Override
     public UUID put(UUID id, byte[] bytes) {
-        Path path = this.resolvePath(id);
+        Path path = resolvePath(id);
         if (Files.exists(path)) throw new IllegalStateException("이미 존재하는 파일입니다.");
 
         try {
@@ -58,7 +58,7 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
 
     @Override
     public InputStream get(UUID id) {
-        Path path = this.resolvePath(id);
+        Path path = resolvePath(id);
         if (Files.notExists(path)) throw new NoSuchElementException("존재하지 않는 파일입니다.");
 
         try {
@@ -70,7 +70,7 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
 
     @Override
     public ResponseEntity<Resource> download(BinaryContentDto dto) {
-        InputStreamResource resource = new InputStreamResource(this.get(dto.id()));
+        InputStreamResource resource = new InputStreamResource(get(dto.id()));
         MediaType mediaType = MediaType.parseMediaType(dto.contentType());
         String disposition = ContentDisposition.attachment()
                 .filename(dto.fileName(), StandardCharsets.UTF_8)

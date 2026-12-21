@@ -46,24 +46,24 @@ public class MessageController implements MessageControllerDocs {
                                                                                               sort = "createdAt",
                                                                                               direction = Sort.Direction.DESC
                                                                                       ) Pageable pageable) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.messageService.findMessagesByChannelIdWithCursor(pageRequest, pageable));
+        return ResponseEntity.status(HttpStatus.OK).body(messageService.findMessagesByChannelIdWithCursor(pageRequest, pageable));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<MessageDto> createMessage(@RequestPart(name = "attachments", required = false) List<MultipartFile> attachments,
                                                     @Valid @RequestPart("messageCreateRequest") MessageCreateRequest createRequest) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.messageService.create(createRequest, attachments));
+        return ResponseEntity.status(HttpStatus.CREATED).body(messageService.create(createRequest, attachments));
     }
 
     @PatchMapping("/{messageId}")
     public ResponseEntity<MessageDto> updateMessage(@NotNull @PathVariable UUID messageId,
                                                     @RequestBody MessageUpdateRequest updateRequest) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.messageService.update(messageId, updateRequest));
+        return ResponseEntity.status(HttpStatus.OK).body(messageService.update(messageId, updateRequest));
     }
 
     @DeleteMapping("/{messageId}")
     public ResponseEntity<Void> deleteMessage(@NotNull @PathVariable UUID messageId) {
-        this.messageService.delete(messageId);
+        messageService.delete(messageId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

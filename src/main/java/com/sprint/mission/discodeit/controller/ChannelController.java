@@ -37,18 +37,18 @@ public class ChannelController implements ChannelControllerDocs {
 
     @PostMapping("/public")
     public ResponseEntity<ChannelDto> createPublicChannel(@Valid @RequestBody PublicChannelCreateRequest createRequest) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.channelService.createPublic(createRequest));
+        return ResponseEntity.status(HttpStatus.CREATED).body(channelService.createPublic(createRequest));
     }
 
     @PostMapping("/private")
     public ResponseEntity<ChannelDto> createPrivateChannel(@Valid @RequestBody PrivateChannelCreateRequest createRequest) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.channelService.createPrivate(createRequest));
+        return ResponseEntity.status(HttpStatus.CREATED).body(channelService.createPrivate(createRequest));
     }
 
     @PatchMapping("/{channelId}")
     public ResponseEntity<ChannelDto> updatePublicChannel(@NotNull @PathVariable UUID channelId,
                                                           @RequestBody PublicChannelUpdateRequest updateRequest) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.channelService.update(channelId, updateRequest));
+        return ResponseEntity.status(HttpStatus.OK).body(channelService.update(channelId, updateRequest));
     }
 
     @GetMapping
@@ -59,12 +59,12 @@ public class ChannelController implements ChannelControllerDocs {
                                                                             sort = "createdAt",
                                                                             direction = Sort.Direction.DESC
                                                                     ) Pageable pageable) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.channelService.findAllByUserId(findRequest, pageable));
+        return ResponseEntity.status(HttpStatus.OK).body(channelService.findAllByUserId(findRequest, pageable));
     }
 
     @DeleteMapping("/{channelId}")
     public ResponseEntity<Void> deleteChannel(@NotNull @PathVariable UUID channelId) {
-        this.channelService.delete(channelId);
+        channelService.delete(channelId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

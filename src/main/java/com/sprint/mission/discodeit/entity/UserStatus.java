@@ -33,14 +33,14 @@ public class UserStatus extends BaseUpdatableEntity {
     }
 
     public void update(Instant newLastActiveAt) {
-        if (newLastActiveAt != null && !newLastActiveAt.equals(this.lastActiveAt)) {
+        if (newLastActiveAt != null && !newLastActiveAt.equals(lastActiveAt)) {
             this.lastActiveAt = newLastActiveAt;
         }
     }
 
     public boolean isUserActive() {
-        if (this.lastActiveAt == null) return false;
-        Duration duration = Duration.between(this.lastActiveAt, Instant.now());
+        if (lastActiveAt == null) return false;
+        Duration duration = Duration.between(lastActiveAt, Instant.now());
 
         // 최근 5분 이내 활동했으면 활동 중.
         return duration.getSeconds() < 60 * 5;

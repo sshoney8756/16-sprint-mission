@@ -49,7 +49,7 @@ public class UserController implements UserControllerDocs {
                                                                      sort = "createdAt",
                                                                      direction = Sort.Direction.DESC
                                                              ) Pageable pageable) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.userService.findAll(cursor, pageable));
+        return ResponseEntity.status(HttpStatus.OK).body(userService.findAll(cursor, pageable));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -57,25 +57,25 @@ public class UserController implements UserControllerDocs {
             @Valid
             @RequestPart("userCreateRequest") UserCreateRequest createRequest,
             @RequestPart(name = "profile", required = false) MultipartFile profileImage) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.userService.create(createRequest, profileImage));
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(createRequest, profileImage));
     }
 
     @PatchMapping(value = "/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<UserDto> updateUser(@NotNull @PathVariable UUID userId,
                                               @Valid @RequestPart("userUpdateRequest") UserUpdateRequest updateRequest,
                                               @RequestPart(name = "profile", required = false) MultipartFile profileImage) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.userService.update(userId, updateRequest, profileImage));
+        return ResponseEntity.status(HttpStatus.OK).body(userService.update(userId, updateRequest, profileImage));
     }
 
     @PatchMapping("/{userId}/userStatus")
     public ResponseEntity<UserStatusDto> updateUserStatus(@NotNull @PathVariable UUID userId,
                                                           @Valid @RequestBody UserStatusUpdateRequest updateRequest) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.userStatusService.updateByUserId(userId, updateRequest));
+        return ResponseEntity.status(HttpStatus.OK).body(userStatusService.updateByUserId(userId, updateRequest));
     }
 
     @DeleteMapping("/{userId}")
     public ResponseEntity<Void> deleteUser(@NotNull @PathVariable UUID userId) {
-        this.userService.delete(userId);
+        userService.delete(userId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

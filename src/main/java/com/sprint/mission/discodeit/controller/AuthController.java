@@ -21,6 +21,6 @@ public class AuthController implements AuthControllerDocs {
 
     @PostMapping("/login")
     public ResponseEntity<UserDto> login(@Valid @RequestBody AuthUserRequest userRequest) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.authService.login(userRequest));
+        return ResponseEntity.status(HttpStatus.OK).body(authService.login(userRequest));
     }
 }

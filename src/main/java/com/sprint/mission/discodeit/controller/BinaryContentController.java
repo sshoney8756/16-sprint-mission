@@ -27,16 +27,16 @@ public class BinaryContentController implements BinaryContentControllerDocs {
 
     @GetMapping
     public ResponseEntity<List<BinaryContentDto>> findAllFilesByIds(@RequestParam("binaryContentIds") @NotNull List<@NotNull UUID> binaryContentIds) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.binaryContentService.findAllByIdIn(binaryContentIds));
+        return ResponseEntity.status(HttpStatus.OK).body(binaryContentService.findAllByIdIn(binaryContentIds));
     }
 
     @GetMapping("/{binaryContentId}")
     public ResponseEntity<BinaryContentDto> findById(@NotNull @PathVariable UUID binaryContentId) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.binaryContentService.findById(binaryContentId));
+        return ResponseEntity.status(HttpStatus.OK).body(binaryContentService.findById(binaryContentId));
     }
 
     @GetMapping("/{binaryContentId}/download")
     public ResponseEntity<?> download(@NotNull @PathVariable UUID binaryContentId) {
-        return this.storage.download(this.binaryContentService.findById(binaryContentId));
+        return storage.download(binaryContentService.findById(binaryContentId));
     }
 }

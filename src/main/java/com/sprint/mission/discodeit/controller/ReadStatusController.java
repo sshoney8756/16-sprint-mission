@@ -41,17 +41,17 @@ public class ReadStatusController implements ReadStatusControllerDocs {
                                                                                          sort = "createdAt",
                                                                                          direction = Sort.Direction.DESC
                                                                                  ) Pageable pageable) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.readStatusService.findAllByUserId(findRequest, pageable));
+        return ResponseEntity.status(HttpStatus.OK).body(readStatusService.findAllByUserId(findRequest, pageable));
     }
 
     @PostMapping
     public ResponseEntity<ReadStatusDto> createReadStatus(@Valid @RequestBody ReadStatusCreateRequest createRequest) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.readStatusService.create(createRequest));
+        return ResponseEntity.status(HttpStatus.CREATED).body(readStatusService.create(createRequest));
     }
 
     @PatchMapping("/{readStatusId}")
     public ResponseEntity<ReadStatusDto> updateReadStatus(@NotNull @PathVariable UUID readStatusId,
                                                           @Valid @RequestBody ReadStatusUpdateRequest updateRequest) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.readStatusService.update(readStatusId, updateRequest));
+        return ResponseEntity.status(HttpStatus.OK).body(readStatusService.update(readStatusId, updateRequest));
     }
 }

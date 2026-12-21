@@ -29,7 +29,7 @@ public class BasicBinaryContentService implements BinaryContentService {
 
     @Override
     public BinaryContentDto create(MultipartFile createRequest) {
-        BinaryContent binaryContent = this.createEntity(createRequest);
+        BinaryContent binaryContent = createEntity(createRequest);
         return mapper.toDto(binaryContent);
     }
 
@@ -39,10 +39,10 @@ public class BasicBinaryContentService implements BinaryContentService {
         Long size = multipartFile.getSize();
         String contentType = multipartFile.getContentType();
         BinaryContent binaryContent = new BinaryContent(fileName, size, contentType);
-        this.binaryContentRepository.save(binaryContent);
+        binaryContentRepository.save(binaryContent);
 
         try {
-            this.storage.put(binaryContent.getId(), multipartFile.getBytes());
+            storage.put(binaryContent.getId(), multipartFile.getBytes());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -52,7 +52,7 @@ public class BasicBinaryContentService implements BinaryContentService {
     @Override
     @Transactional(readOnly = true)
     public BinaryContentDto findById(UUID id) {
-        BinaryContent binaryContent = this.binaryContentRepository.findById(id)
+        BinaryContent binaryContent = binaryContentRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("바이너리 데이터가 존재하지 않습니다."));
         return mapper.toDto(binaryContent);
     }
@@ -60,7 +60,7 @@ public class BasicBinaryContentService implements BinaryContentService {
     @Override
     @Transactional(readOnly = true)
     public List<BinaryContentDto> findAll() {
-        return this.binaryContentRepository.findAll()
+        return binaryContentRepository.findAll()
                 .stream()
                 .map(mapper::toDto)
                 .toList();
@@ -83,13 +83,13 @@ public class BasicBinaryContentService implements BinaryContentService {
 
     @Override
     public void delete(UUID id) {
-        BinaryContent binaryContent = this.binaryContentRepository.findById(id)
+        BinaryContent binaryContent = binaryContentRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("존재하지 않는 바이너리 데이터입니다."));
 
-        this.userRepository.findByProfileId(id).ifPresent(user -> {
+        userRepository.findByProfileId(id).ifPresent(user -> {
             user.setProfile(null);
         });
 
-        this.binaryContentRepository.delete(binaryContent);
+        binaryContentRepository.delete(binaryContent);
     }
 }

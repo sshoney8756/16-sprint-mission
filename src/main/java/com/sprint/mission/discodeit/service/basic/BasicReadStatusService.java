@@ -39,24 +39,24 @@ public class BasicReadStatusService implements ReadStatusService {
         UUID userId = createRequest.userId();
         UUID channelId = createRequest.channelId();
 
-        User user = this.userRepository.findById(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태를 생성에 대한 사용자가 존재하지 않습니다."));
-        Channel channel = this.channelRepository.findById(channelId)
+        Channel channel = channelRepository.findById(channelId)
                 .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태 생성에 대한 채널이 존재하지 않습니다."));
 
-        if (this.readStatusRepository.findByChannelIdAndUserId(channelId, userId).isPresent()) {
+        if (readStatusRepository.findByChannelIdAndUserId(channelId, userId).isPresent()) {
             throw new IllegalArgumentException("이미 메세지 읽음 상태가 존재합니다.");
         }
 
         ReadStatus readStatus = new ReadStatus(user, channel);
-        this.readStatusRepository.save(readStatus);
+        readStatusRepository.save(readStatus);
         return readStatusMapper.toDto(readStatus);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ReadStatusDto findById(UUID id) {
-        ReadStatus readStatus = this.readStatusRepository.findById(id)
+        ReadStatus readStatus = readStatusRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태가 존재하지 않습니다."));
         return readStatusMapper.toDto(readStatus);
     }
@@ -66,7 +66,7 @@ public class BasicReadStatusService implements ReadStatusService {
     public PageResponse<ReadStatusDto> findAllByUserId(ReadStatusFindAllRequest findRequest, Pageable pageable) {
         UUID userId = findRequest.userId();
         Instant cursor = findRequest.cursor() != null ? findRequest.cursor() : Instant.now();
-        Slice<ReadStatus> slice = this.readStatusRepository.findAllByUserIdAndCreatedAtLessThanOrderByCreatedAtDesc(
+        Slice<ReadStatus> slice = readStatusRepository.findAllByUserIdAndCreatedAtLessThanOrderByCreatedAtDesc(
                 userId,
                 cursor,
                 pageable);
@@ -78,7 +78,7 @@ public class BasicReadStatusService implements ReadStatusService {
     public ReadStatusDto update(UUID id, ReadStatusUpdateRequest updateRequest) {
         Instant lastReadTime = updateRequest.newLastReadAt();
 
-        ReadStatus readStatus = this.readStatusRepository.findById(id)
+        ReadStatus readStatus = readStatusRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태가 존재하지 않습니다."));
         readStatus.update(lastReadTime);
         return readStatusMapper.toDto(readStatus);
@@ -86,8 +86,8 @@ public class BasicReadStatusService implements ReadStatusService {
 
     @Override
     public void delete(UUID id) {
-        ReadStatus readStatus = this.readStatusRepository.findById(id)
+        ReadStatus readStatus = readStatusRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태가 존재하지 않습니다."));
-        this.readStatusRepository.delete(readStatus);
+        readStatusRepository.delete(readStatus);
     }
 }

@@ -46,11 +46,11 @@ public class Message extends BaseUpdatableEntity {
     }
 
     public void addAttachment(BinaryContent attachment) {
-        this.attachments.add(attachment);
+        attachments.add(attachment);
     }
 
     public void update(String newContent) {
-        if (newContent != null && !newContent.equals(this.content)) {
+        if (newContent != null && !newContent.equals(content)) {
             this.content = newContent;
         }
     }
