@@ -21,4 +21,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     @EntityGraph(attributePaths = {"status", "profile"})
     Slice<User> findAllByCreatedAtLessThanOrderByCreatedAtDesc(Instant cursor, Pageable pageable);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByEmail(String email);
 }

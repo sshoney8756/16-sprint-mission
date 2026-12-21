@@ -42,12 +42,13 @@ public class BasicUserService implements UserService {
         String email = createRequest.email();
         String password = createRequest.password();
 
-        userRepository.findByUsername(name).ifPresent((existingUser) -> {
-            throw new IllegalArgumentException("이미 같은 이름의 사용자가 존재합니다. 이름: %s".formatted(existingUser.getUsername()));
-        });
-        userRepository.findByEmail(email).ifPresent((existingUser) -> {
-            throw new IllegalArgumentException("이미 같은 이메일의 사용자가 존재합니다. 이메일: %s".formatted(existingUser.getEmail()));
-        });
+        if (userRepository.existsByUsername(name)) {
+            throw new IllegalArgumentException("이미 같은 이름의 사용자가 존재합니다. 이름: %s".formatted(name));
+        }
+
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("이미 같은 이메일의 사용자가 존재합니다. 이메일: %s".formatted(email));
+        }
 
         User user = new User(name, email, password);
 
