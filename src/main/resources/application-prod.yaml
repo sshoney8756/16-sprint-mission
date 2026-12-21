@@ -13,3 +13,7 @@ spring:
     show-sql: false
 server:
   port: ${PORT:8080}
+
+logging:
+  level:
+    com.sprint.mission.discodeit: info

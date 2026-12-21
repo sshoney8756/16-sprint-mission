@@ -16,8 +16,14 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        highlight_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
-    show-sql: true
 
 server:
   port: 8080
+
+logging:
+  level:
+    com.sprint.mission.discodeit: debug
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace

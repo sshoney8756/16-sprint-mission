@@ -11,3 +11,7 @@ discodeit:
     type: local
     local:
       root-path: .discodeit
+
+logging:
+  level:
+    root: info
