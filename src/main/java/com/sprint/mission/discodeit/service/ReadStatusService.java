@@ -5,9 +5,8 @@ import com.sprint.mission.discodeit.dto.ReadStatusDto;
 import com.sprint.mission.discodeit.dto.readStatus.ReadStatusCreateRequest;
 import com.sprint.mission.discodeit.dto.readStatus.ReadStatusFindAllRequest;
 import com.sprint.mission.discodeit.dto.readStatus.ReadStatusUpdateRequest;
-import org.springframework.data.domain.Pageable;
-
 import java.util.UUID;
+import org.springframework.data.domain.Pageable;
 
 public interface ReadStatusService {
     ReadStatusDto create(ReadStatusCreateRequest createRequest);

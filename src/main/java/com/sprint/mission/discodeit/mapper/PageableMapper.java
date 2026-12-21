@@ -1,11 +1,10 @@
 package com.sprint.mission.discodeit.mapper;
 
 import com.sprint.mission.discodeit.dto.PageResponse;
-import org.mapstruct.Mapper;
-import org.springframework.data.domain.Slice;
-
 import java.util.List;
 import java.util.function.Function;
+import org.mapstruct.Mapper;
+import org.springframework.data.domain.Slice;
 
 @Mapper(componentModel = "spring")
 public interface PageableMapper {
