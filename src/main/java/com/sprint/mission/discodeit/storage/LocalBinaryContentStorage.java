@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.InputStreamResource;
@@ -22,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @ConditionalOnProperty(
         name = "discodeit.storage.type",
@@ -39,7 +41,9 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
     public void init() {
         try {
             Files.createDirectories(root);
+            log.info("[Storage] 로컬 스토리지 디렉토리 초기화 완료 - rootPath={}", root.toAbsolutePath());
         } catch (IOException e) {
+            log.error("[Storage] 로컬 스토리지 디렉토리 초기화 실패 - rootPath={}", root.toAbsolutePath(), e);
             throw StorageIoException.of("init", e);
         }
     }
@@ -47,11 +51,18 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
     @Override
     public UUID put(UUID id, byte[] bytes) {
         Path path = resolvePath(id);
-        if (Files.exists(path)) throw StorageFileAlreadyExistsException.withId(id);
+        log.debug("[Storage] 파일 쓰기 시작 - id={}, path={}, size={}bytes", id, path, bytes.length);
+
+        if (Files.exists(path)) {
+            log.warn("[Storage] 파일 쓰기 실패 (이미 존재하는 파일) - id={}, path={}", id, path);
+            throw StorageFileAlreadyExistsException.withId(id);
+        }
 
         try {
             Files.write(path, bytes);
+            log.debug("[Storage] 파일 쓰기 완료 - id={}, path={}", id, path);
         } catch (IOException e) {
+            log.error("[Storage] 파일 쓰기 I/O 오류 - id={}, path={}", id, path, e);
             throw StorageIoException.of("put", id, e);
         }
         return id;
@@ -60,17 +71,26 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
     @Override
     public InputStream get(UUID id) {
         Path path = resolvePath(id);
-        if (Files.notExists(path)) throw StorageFileNotFoundException.withId(id);
+        log.debug("[Storage] 파일 스트림 조회 시작 - id={}, path={}", id, path);
+
+        if (Files.notExists(path)) {
+            log.warn("[Storage] 파일 스트림 조회 실패 (물리 파일 미존재) - id={}, path={}", id, path);
+            throw StorageFileNotFoundException.withId(id);
+        }
 
         try {
             return Files.newInputStream(path);
         } catch (IOException e) {
+            log.error("[Storage] 파일 스트림 열기 I/O 오류 - id={}, path={}", id, path, e);
             throw StorageIoException.of("get", id, e);
         }
     }
 
     @Override
     public ResponseEntity<Resource> download(BinaryContentDto dto) {
+        log.debug("[Storage] 파일 다운로드 응답 생성 - id={}, fileName={}, contentType={}, size={}bytes",
+                dto.id(), dto.fileName(), dto.contentType(), dto.size());
+
         InputStreamResource resource = new InputStreamResource(get(dto.id()));
         MediaType mediaType = MediaType.parseMediaType(dto.contentType());
         String disposition = ContentDisposition.attachment()
