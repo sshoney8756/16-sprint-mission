@@ -48,17 +48,17 @@ public class BasicReadStatusService implements ReadStatusService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> {
-                    log.warn("[ReadStatus] 읽음 상태 생성 실패 (존재하지 않는 사용자) - userId={}", userId);
+                    log.debug("[ReadStatus] 읽음 상태 생성 실패 (존재하지 않는 사용자) - userId={}", userId);
                     return UserNotFoundException.withId(userId);
                 });
         Channel channel = channelRepository.findById(channelId)
                 .orElseThrow(() -> {
-                    log.warn("[ReadStatus] 읽음 상태 생성 실패 (존재하지 않는 채널) - channelId={}", channelId);
+                    log.debug("[ReadStatus] 읽음 상태 생성 실패 (존재하지 않는 채널) - channelId={}", channelId);
                     return ChannelNotFoundException.withId(channelId);
                 });
 
         if (readStatusRepository.findByChannelIdAndUserId(channelId, userId).isPresent()) {
-            log.warn("[ReadStatus] 읽음 상태 생성 실패 (이미 참여 중인 채널) - userId={}, channelId={}", userId, channelId);
+            log.debug("[ReadStatus] 읽음 상태 생성 실패 (이미 참여 중인 채널) - userId={}, channelId={}", userId, channelId);
             throw DuplicateReadStatusException.of(userId, channelId);
         }
 
@@ -77,7 +77,7 @@ public class BasicReadStatusService implements ReadStatusService {
 
         ReadStatus readStatus = readStatusRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[ReadStatus] 단건 조회 실패 (존재하지 않는 읽음 상태) - readStatusId={}", id);
+                    log.debug("[ReadStatus] 단건 조회 실패 (존재하지 않는 읽음 상태) - readStatusId={}", id);
                     return ReadStatusNotFoundException.withId(id);
                 });
 
@@ -109,7 +109,7 @@ public class BasicReadStatusService implements ReadStatusService {
 
         ReadStatus readStatus = readStatusRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[ReadStatus] 마지막 읽음 시간 갱신 실패 (존재하지 않는 읽음 상태) - readStatusId={}", id);
+                    log.debug("[ReadStatus] 마지막 읽음 시간 갱신 실패 (존재하지 않는 읽음 상태) - readStatusId={}", id);
                     return ReadStatusNotFoundException.withId(id);
                 });
 
@@ -125,7 +125,7 @@ public class BasicReadStatusService implements ReadStatusService {
 
         ReadStatus readStatus = readStatusRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[ReadStatus] 읽음 상태 삭제 실패 (존재하지 않는 읽음 상태) - readStatusId={}", id);
+                    log.debug("[ReadStatus] 읽음 상태 삭제 실패 (존재하지 않는 읽음 상태) - readStatusId={}", id);
                     return ReadStatusNotFoundException.withId(id);
                 });
 

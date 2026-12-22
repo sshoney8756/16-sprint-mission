@@ -49,12 +49,12 @@ public class BasicUserService implements UserService {
         log.debug("[User] 사용자 생성(회원가입) 시작 - username={}, hasProfileImage={}", username, hasProfileImage);
 
         if (userRepository.existsByUsername(username)) {
-            log.warn("[User] 사용자 생성 실패 (중복된 사용자명) - username={}", username);
+            log.debug("[User] 사용자 생성 실패 (중복된 사용자명) - username={}", username);
             throw DuplicateUserException.withUsername(username);
         }
 
         if (userRepository.existsByEmail(email)) {
-            log.warn("[User] 사용자 생성 실패 (중복된 이메일) - username={}", username);
+            log.debug("[User] 사용자 생성 실패 (중복된 이메일) - username={}", username);
             throw DuplicateUserException.withEmail(email);
         }
 
@@ -83,7 +83,7 @@ public class BasicUserService implements UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[User] 단건 조회 실패 (존재하지 않는 사용자) - userId={}", id);
+                    log.debug("[User] 단건 조회 실패 (존재하지 않는 사용자) - userId={}", id);
                     return UserNotFoundException.withId(id);
                 });
 
@@ -112,7 +112,7 @@ public class BasicUserService implements UserService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> {
-                    log.warn("[User] 사용자 정보 수정 실패 (존재하지 않는 사용자) - userId={}", userId);
+                    log.debug("[User] 사용자 정보 수정 실패 (존재하지 않는 사용자) - userId={}", userId);
                     return UserNotFoundException.withId(userId);
                 });
 
@@ -122,13 +122,13 @@ public class BasicUserService implements UserService {
 
         userRepository.findByUsername(newName).ifPresent((existingUser) -> {
             if (!existingUser.getId().equals(userId)) {
-                log.warn("[User] 사용자 정보 수정 실패 (중복된 사용자명) - userId={}, newUsername={}", userId, newName);
+                log.debug("[User] 사용자 정보 수정 실패 (중복된 사용자명) - userId={}, newUsername={}", userId, newName);
                 throw DuplicateUserException.withUsername(newName);
             }
         });
         userRepository.findByEmail(newEmail).ifPresent((existingUser) -> {
             if (!existingUser.getId().equals(userId)) {
-                log.warn("[User] 사용자 정보 수정 실패 (중복된 이메일) - userId={}", userId);
+                log.debug("[User] 사용자 정보 수정 실패 (중복된 이메일) - userId={}", userId);
                 throw DuplicateUserException.withEmail(newEmail);
             }
         });
@@ -153,7 +153,7 @@ public class BasicUserService implements UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[User] 사용자 삭제 실패 (존재하지 않는 사용자) - userId={}", id);
+                    log.debug("[User] 사용자 삭제 실패 (존재하지 않는 사용자) - userId={}", id);
                     return UserNotFoundException.withId(id);
                 });
 

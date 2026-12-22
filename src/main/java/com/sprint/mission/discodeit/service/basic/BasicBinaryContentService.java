@@ -68,7 +68,7 @@ public class BasicBinaryContentService implements BinaryContentService {
 
         BinaryContent binaryContent = binaryContentRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[BinaryContent] 단건 조회 실패 (존재하지 않는 파일) - id={}", id);
+                    log.debug("[BinaryContent] 단건 조회 실패 (존재하지 않는 파일) - id={}", id);
                     return BinaryContentNotFoundException.withId(id);
                 });
         return mapper.toDto(binaryContent);
@@ -98,7 +98,7 @@ public class BasicBinaryContentService implements BinaryContentService {
 
         List<BinaryContent> binaryContents = binaryContentRepository.findAllById(distinctIds);
         if (binaryContents.size() != distinctIds.size()) {
-            log.warn("[BinaryContent] 다건 조회 실패 (일부 파일 미존재) - requestedIds={}, foundCount={}",
+            log.debug("[BinaryContent] 다건 조회 실패 (일부 파일 미존재) - requestedIds={}, foundCount={}",
                     distinctIds, binaryContents.size());
             throw BinaryContentNotFoundException.withIds(distinctIds);
         }
@@ -115,7 +115,7 @@ public class BasicBinaryContentService implements BinaryContentService {
 
         BinaryContent binaryContent = binaryContentRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[BinaryContent] 파일 삭제 실패 (존재하지 않는 파일) - id={}", id);
+                    log.debug("[BinaryContent] 파일 삭제 실패 (존재하지 않는 파일) - id={}", id);
                     return BinaryContentNotFoundException.withId(id);
                 });
 

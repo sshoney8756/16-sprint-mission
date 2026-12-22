@@ -58,13 +58,13 @@ public class BasicMessageService implements MessageService {
 
         User author = userRepository.findById(authorId)
                 .orElseThrow(() -> {
-                    log.warn("[Message] 메시지 생성 실패 (존재하지 않는 작성자) - authorId={}", authorId);
+                    log.debug("[Message] 메시지 생성 실패 (존재하지 않는 작성자) - authorId={}", authorId);
                     return UserNotFoundException.withId(authorId);
                 });
 
         Channel channel = channelRepository.findById(channelId)
                 .orElseThrow(() -> {
-                    log.warn("[Message] 메시지 생성 실패 (존재하지 않는 채널) - channelId={}", channelId);
+                    log.debug("[Message] 메시지 생성 실패 (존재하지 않는 채널) - channelId={}", channelId);
                     return ChannelNotFoundException.withId(channelId);
                 });
 
@@ -92,7 +92,7 @@ public class BasicMessageService implements MessageService {
 
         Message message = messageRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[Message] 메시지 수정 실패 (존재하지 않는 메시지) - messageId={}", id);
+                    log.debug("[Message] 메시지 수정 실패 (존재하지 않는 메시지) - messageId={}", id);
                     return MessageNotFoundException.withId(id);
                 });
 
@@ -109,7 +109,7 @@ public class BasicMessageService implements MessageService {
 
         Message message = messageRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[Message] 단건 조회 실패 (존재하지 않는 메시지) - messageId={}", id);
+                    log.debug("[Message] 단건 조회 실패 (존재하지 않는 메시지) - messageId={}", id);
                     return MessageNotFoundException.withId(id);
                 });
 
@@ -145,7 +145,7 @@ public class BasicMessageService implements MessageService {
 
         Message message = messageRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("[Message] 메시지 삭제 실패 (존재하지 않는 메시지) - messageId={}", id);
+                    log.debug("[Message] 메시지 삭제 실패 (존재하지 않는 메시지) - messageId={}", id);
                     return MessageNotFoundException.withId(id);
                 });
 
