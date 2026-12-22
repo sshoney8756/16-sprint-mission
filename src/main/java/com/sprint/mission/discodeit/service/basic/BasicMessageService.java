@@ -10,6 +10,9 @@ import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.Message;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.entity.base.BaseEntity;
+import com.sprint.mission.discodeit.exception.channel.ChannelNotFoundException;
+import com.sprint.mission.discodeit.exception.message.MessageNotFoundException;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
 import com.sprint.mission.discodeit.mapper.MessageMapper;
 import com.sprint.mission.discodeit.mapper.PageableMapper;
 import com.sprint.mission.discodeit.repository.BinaryContentRepository;
@@ -20,7 +23,6 @@ import com.sprint.mission.discodeit.service.BinaryContentService;
 import com.sprint.mission.discodeit.service.MessageService;
 import java.time.Instant;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -49,9 +51,9 @@ public class BasicMessageService implements MessageService {
         String content = createRequest.content();
 
         User author = userRepository.findById(authorId)
-                .orElseThrow(() -> new NoSuchElementException("메세지를 보내는 사용자가 존재하지 않습니다."));
+                .orElseThrow(() -> UserNotFoundException.of(authorId));
         Channel channel = channelRepository.findById(channelId)
-                .orElseThrow(() -> new NoSuchElementException("메세지를 보낼 채널이 존재하지 않습니다."));
+                .orElseThrow(() -> ChannelNotFoundException.of(channelId));
 
         Message message = new Message(author, channel, content);
 
@@ -68,7 +70,7 @@ public class BasicMessageService implements MessageService {
         String newContent = updateRequest.newContent();
 
         Message message = messageRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("수정할 메세지가 존재하지 않습니다."));
+                .orElseThrow(() -> MessageNotFoundException.of(id));
 
         message.update(newContent);
         return messageMapper.toDto(message);
@@ -78,7 +80,7 @@ public class BasicMessageService implements MessageService {
     @Override
     public MessageDto findById(UUID id) {
         Message message = messageRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("조회할 메세지가 없습니다."));
+                .orElseThrow(() -> MessageNotFoundException.of(id));
         return messageMapper.toDto(message);
     }
 
@@ -100,7 +102,7 @@ public class BasicMessageService implements MessageService {
     @Override
     public void delete(UUID id) {
         Message message = messageRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("삭제할 메세지가 존재하지 않습니다."));
+                .orElseThrow(() -> MessageNotFoundException.of(id));
 
         List<BinaryContent> attachments = message.getAttachments();
 
