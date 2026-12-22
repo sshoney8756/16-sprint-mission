@@ -11,6 +11,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -38,11 +39,25 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(errorCode.getStatus()).body(ErrorResponse.of(e));
     }
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException e,
+            HttpServletRequest request
+    ) {
+        ErrorResponse response = ErrorResponse.of(ErrorCode.INVALID_INPUT_VALUE, e);
+
+        log.warn("[Validation] 요청 본문(Body/Part) 검증 실패 - uri={}, details={}",
+                request.getRequestURI(), response.getDetails());
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
     @ExceptionHandler(BindException.class)
     public ResponseEntity<ErrorResponse> handleBindException(BindException e, HttpServletRequest request) {
         ErrorResponse response = ErrorResponse.of(ErrorCode.INVALID_INPUT_VALUE, e);
 
-        log.warn("[Validation] 요청 바인딩/검증 실패 - uri={}, details={}", request.getRequestURI(), response.getDetails());
+        log.warn("[BindException] 요청 파라미터 바인딩/검증 실패 - uri={}, details={}",
+                request.getRequestURI(), response.getDetails());
 
         return ResponseEntity.badRequest().body(response);
     }
