@@ -3,6 +3,7 @@ package com.sprint.mission.discodeit.service.basic;
 import com.sprint.mission.discodeit.dto.UserDto;
 import com.sprint.mission.discodeit.dto.auth.AuthUserRequest;
 import com.sprint.mission.discodeit.entity.User;
+import com.sprint.mission.discodeit.exception.auth.InvalidCredentialsException;
 import com.sprint.mission.discodeit.mapper.UserMapper;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.AuthService;
@@ -24,11 +25,12 @@ public class BasicAuthService implements AuthService {
         String password = authRequest.password();
 
         User user = userRepository.findByUsername(name)
-                .orElseThrow(() -> new IllegalArgumentException("로그인에 실패했습니다. 아이디 또는 비밀번호를 확인해주세요."));
+                .orElseThrow(InvalidCredentialsException::new);
 
         if (!user.getPassword().equals(password)) {
-            throw new IllegalArgumentException("로그인에 실패했습니다. 아이디 또는 비밀번호를 확인해주세요.");
+            throw new InvalidCredentialsException();
         }
+
         user.getStatus().update(Instant.now());
         return mapper.toDto(user);
     }
