@@ -9,9 +9,11 @@ import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.AuthService;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class BasicAuthService implements AuthService {
@@ -24,14 +26,24 @@ public class BasicAuthService implements AuthService {
         String name = authRequest.username();
         String password = authRequest.password();
 
+        log.debug("[Auth] 로그인 시도 - username={}", name);
+
         User user = userRepository.findByUsername(name)
-                .orElseThrow(InvalidCredentialsException::new);
+                .orElseThrow(() -> {
+                    log.warn("[Auth] 로그인 실패 (존재하지 않는 사용자) - username={}", name);
+                    return new InvalidCredentialsException();
+                });
 
         if (!user.getPassword().equals(password)) {
+            log.warn("[Auth] 로그인 실패 (비밀번호 불일치) - userId={}, username={}", user.getId(), name);
             throw new InvalidCredentialsException();
         }
 
         user.getStatus().update(Instant.now());
+
+        log.debug("[Auth] 사용자 접속 상태 갱신 완료 - userId={}, updatedAt={}", user.getId(), user.getStatus().getLastActiveAt());
+        log.info("[Auth] 로그인 성공 - userId={}, username={}", user.getId(), name);
+
         return mapper.toDto(user);
     }
 }

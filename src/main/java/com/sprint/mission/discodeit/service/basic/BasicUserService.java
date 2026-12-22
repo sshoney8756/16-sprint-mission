@@ -20,12 +20,14 @@ import com.sprint.mission.discodeit.service.UserService;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 @Transactional
@@ -42,34 +44,48 @@ public class BasicUserService implements UserService {
         String username = createRequest.username();
         String email = createRequest.email();
         String password = createRequest.password();
+        boolean hasProfileImage = (profileImage != null && !profileImage.isEmpty());
+
+        log.debug("[User] 사용자 생성(회원가입) 시작 - username={}, hasProfileImage={}", username, hasProfileImage);
 
         if (userRepository.existsByUsername(username)) {
+            log.warn("[User] 사용자 생성 실패 (중복된 사용자명) - username={}", username);
             throw DuplicateUserException.withUsername(username);
         }
 
         if (userRepository.existsByEmail(email)) {
+            log.warn("[User] 사용자 생성 실패 (중복된 이메일) - username={}", username);
             throw DuplicateUserException.withEmail(email);
         }
 
         User user = new User(username, email, password);
 
-        if (profileImage != null && !profileImage.isEmpty()) {
+        if (hasProfileImage) {
             BinaryContent binaryContent = binaryContentService.createAndSaveEntityFromMultipartFile(profileImage);
             user.setProfile(binaryContent);
+            log.debug("[User] 프로필 이미지 등록 완료 - username={}, binaryContentId={}",
+                    username, binaryContent.getId());
         }
         userRepository.save(user);
 
         UserStatus userStatus = new UserStatus(user, Instant.now());
         userStatusRepository.save(userStatus);
 
+        log.info("[User] 사용자 생성(회원가입) 완료 - userId={}, username={}, hasProfileImage={}",
+                user.getId(), username, hasProfileImage);
         return userMapper.toDto(user);
     }
 
     @Override
     @Transactional(readOnly = true)
     public UserDto findById(UUID id) {
+        log.debug("[User] 단건 조회 요청 - userId={}", id);
+
         User user = userRepository.findById(id)
-                .orElseThrow(() -> UserNotFoundException.withId(id));
+                .orElseThrow(() -> {
+                    log.warn("[User] 단건 조회 실패 (존재하지 않는 사용자) - userId={}", id);
+                    return UserNotFoundException.withId(id);
+                });
 
         return userMapper.toDto(user);
     }
@@ -78,49 +94,80 @@ public class BasicUserService implements UserService {
     @Override
     public PageResponse<UserDto> findAll(Instant requestCursor, Pageable pageable) {
         Instant cursor = requestCursor != null ? requestCursor : Instant.now();
+
+        log.debug("[User] 사용자 목록 조회 시작 - cursor={}, pageSize={}", cursor, pageable.getPageSize());
+
         Slice<User> slice = userRepository.findAllByCreatedAtLessThanOrderByCreatedAtDesc(cursor, pageable);
+
+        log.debug("[User] 사용자 목록 조회 완료 - fetchedCount={}, hasNext={}",
+                slice.getNumberOfElements(), slice.hasNext());
 
         return pageableMapper.toPageResponse(slice, BaseEntity::getCreatedAt, userMapper::toDto);
     }
 
     @Override
     public UserDto update(UUID userId, UserUpdateRequest updateRequest, MultipartFile profileImage) {
+        boolean hasProfileImage = (profileImage != null && !profileImage.isEmpty());
+        log.debug("[User] 사용자 정보 수정 시작 - userId={}, hasProfileImage={}", userId, hasProfileImage);
+
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> UserNotFoundException.withId(userId));
+                .orElseThrow(() -> {
+                    log.warn("[User] 사용자 정보 수정 실패 (존재하지 않는 사용자) - userId={}", userId);
+                    return UserNotFoundException.withId(userId);
+                });
+
         String newName = updateRequest.newUsername();
         String newEmail = updateRequest.newEmail();
         String newPassword = updateRequest.newPassword();
 
         userRepository.findByUsername(newName).ifPresent((existingUser) -> {
             if (!existingUser.getId().equals(userId)) {
+                log.warn("[User] 사용자 정보 수정 실패 (중복된 사용자명) - userId={}, newUsername={}", userId, newName);
                 throw DuplicateUserException.withUsername(newName);
             }
         });
         userRepository.findByEmail(newEmail).ifPresent((existingUser) -> {
             if (!existingUser.getId().equals(userId)) {
+                log.warn("[User] 사용자 정보 수정 실패 (중복된 이메일) - userId={}", userId);
                 throw DuplicateUserException.withEmail(newEmail);
             }
         });
 
         user.update(newName, newEmail, newPassword);
 
-        if (profileImage != null && !profileImage.isEmpty()) {
+        if (hasProfileImage) {
             BinaryContent binaryContent = binaryContentService.createAndSaveEntityFromMultipartFile(profileImage);
             user.setProfile(binaryContent);
+            log.debug("[User] 프로필 이미지 변경 완료 - userId={}, binaryContentId={}",
+                    userId, binaryContent.getId());
         }
+
+        log.info("[User] 사용자 정보 수정 완료 - userId={}, username={}, profileUpdated={}",
+                userId, user.getUsername(), hasProfileImage);
         return userMapper.toDto(user);
     }
 
     @Override
     public void delete(UUID id) {
+        log.debug("[User] 사용자 삭제(회원탈퇴) 시작 - userId={}", id);
+
         User user = userRepository.findById(id)
-                .orElseThrow(() -> UserNotFoundException.withId(id));
+                .orElseThrow(() -> {
+                    log.warn("[User] 사용자 삭제 실패 (존재하지 않는 사용자) - userId={}", id);
+                    return UserNotFoundException.withId(id);
+                });
 
         if (user.getProfile() != null) {
             user.setProfile(null);
+            log.debug("[User] 사용자 프로필 참조 해제 완료 - userId={}", id);
         }
 
-        readStatusRepository.deleteAll(readStatusRepository.findAllByUserId(id));
+        var readStatuses = readStatusRepository.findAllByUserId(id);
+        readStatusRepository.deleteAll(readStatuses);
         userRepository.delete(user);
+
+        log.debug("[User] 사용자 연관 읽음 상태 삭제 완료 - userId={}, deletedReadStatuses={}",
+                id, readStatuses.size());
+        log.info("[User] 사용자 삭제(회원탈퇴) 완료 - userId={}, username={}", id, user.getUsername());
     }
 }

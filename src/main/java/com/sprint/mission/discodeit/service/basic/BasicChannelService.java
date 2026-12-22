@@ -28,11 +28,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 @Transactional
@@ -49,8 +51,13 @@ public class BasicChannelService implements ChannelService {
         String name = createRequest.name();
         String description = createRequest.description();
 
+        log.debug("[Channel] 공개 채널 생성 시작 - name={}", name);
+
         Channel channel = new Channel(name, description, ChannelType.PUBLIC);
         channelRepository.save(channel);
+
+        log.info("[Channel] 공개 채널 생성 완료 - channelId={}, name={}", channel.getId(), name);
+
         return channelMapper.toDto(channel, List.of(), List.of());
     }
 
@@ -60,8 +67,13 @@ public class BasicChannelService implements ChannelService {
         Channel channel = new Channel(ChannelType.PRIVATE);
         List<UUID> distinctUserIds = new ArrayList<>(new LinkedHashSet<>(userIds));
 
+        log.debug("[Channel] 비공개 채널 생성 시작 - participantIds={}", distinctUserIds);
+
         List<User> users = userRepository.findAllByIdIn(distinctUserIds);
         if (users.size() != distinctUserIds.size()) {
+            log.warn("[Channel] 비공개 채널 생성 실패 (존재하지 않는 참여자 포함) - requestedIds={}, foundCount={}",
+                    distinctUserIds, users.size());
+
             throw UserNotFoundException.withIds(distinctUserIds);
         }
 
@@ -69,6 +81,9 @@ public class BasicChannelService implements ChannelService {
 
         List<ReadStatus> readStatuses = users.stream().map(user -> new ReadStatus(user, channel)).toList();
         readStatusRepository.saveAll(readStatuses);
+
+        log.info("[Channel] 비공개 채널 생성 완료 - channelId={}, participantCount={}",
+                channel.getId(), users.size());
 
         return channelMapper.toDto(channel, readStatuses, List.of());
     }
@@ -78,9 +93,16 @@ public class BasicChannelService implements ChannelService {
     public PageResponse<ChannelDto> findAllByUserId(FindAllChannelsRequest findRequest, Pageable pageable) {
         UUID userId = findRequest.userId();
         Instant cursor = findRequest.cursor() != null ? findRequest.cursor() : Instant.now();
+
+        log.debug("[Channel] 사용자 채널 목록 조회 시작 - userId={}, cursor={}, pageSize={}",
+                userId, cursor, pageable.getPageSize());
+
         Slice<Channel> slice = channelRepository.findAllByUserIdWithCursor(userId, cursor, pageable);
         List<ReadStatus> readStatuses = readStatusRepository.findAllByChannelIn(slice.getContent());
         List<Message> lastMessages = messageRepository.findLatestMessagesByChannels(slice.getContent());
+
+        log.debug("[Channel] 사용자 채널 목록 조회 완료 - userId={}, fetchedCount={}, hasNext={}",
+                userId, slice.getNumberOfElements(), slice.hasNext());
 
         return pageableMapper.toPageResponse(
                 slice,
@@ -90,9 +112,15 @@ public class BasicChannelService implements ChannelService {
 
     @Override
     public ChannelDto update(UUID id, PublicChannelUpdateRequest updateRequest) {
+        log.debug("[Channel] 채널 수정 시작 - channelId={}", id);
+
         Channel channel = channelRepository.findById(id)
-                .orElseThrow(() -> ChannelNotFoundException.withId(id));
+                .orElseThrow(() -> {
+                    log.warn("[Channel] 채널 수정 실패 (존재하지 않는 채널) - channelId={}", id);
+                    return ChannelNotFoundException.withId(id);
+                });
         if (channel.getType() == ChannelType.PRIVATE) {
+            log.warn("[Channel] 채널 수정 실패 (비공개 채널 수정 불가) - channelId={}", id);
             throw PrivateChannelUpdateException.withId(id);
         }
 
@@ -104,16 +132,29 @@ public class BasicChannelService implements ChannelService {
         List<ReadStatus> readStatuses = readStatusRepository.findAllByChannelIn(List.of(channel));
         List<Message> lastMessages = messageRepository.findLatestMessagesByChannels(List.of(channel));
 
+        log.info("[Channel] 공개 채널 수정 완료 - channelId={}, newName={}", id, newName);
         return channelMapper.toDto(channel, readStatuses, lastMessages);
     }
 
     @Override
     public void delete(UUID id) {
+        log.debug("[Channel] 채널 삭제 시작 - channelId={}", id);
+
         Channel channel = channelRepository.findById(id)
-                .orElseThrow(() -> ChannelNotFoundException.withId(id));
+                .orElseThrow(() -> {
+                    log.warn("[Channel] 채널 삭제 실패 (존재하지 않는 채널) - channelId={}", id);
+                    return ChannelNotFoundException.withId(id);
+                });
+
+        List<Message> messages = messageRepository.findAllByChannelId(id);
+        List<ReadStatus> readStatuses = readStatusRepository.findAllByChannelId(id);
 
         messageRepository.deleteAll(messageRepository.findAllByChannelId(id));
         readStatusRepository.deleteAll(readStatusRepository.findAllByChannelId(id));
         channelRepository.delete(channel);
+
+        log.debug("[Channel] 채널 연관 데이터 삭제 완료 - channelId={}, deletedMessages={}, deletedReadStatuses={}",
+                id, messages.size(), readStatuses.size());
+        log.info("[Channel] 채널 삭제 완료 - channelId={}, type={}", id, channel.getType());
     }
 }

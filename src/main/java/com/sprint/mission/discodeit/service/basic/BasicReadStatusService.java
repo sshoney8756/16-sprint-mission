@@ -22,11 +22,13 @@ import com.sprint.mission.discodeit.service.ReadStatusService;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 @Transactional
@@ -42,25 +44,42 @@ public class BasicReadStatusService implements ReadStatusService {
         UUID userId = createRequest.userId();
         UUID channelId = createRequest.channelId();
 
+        log.debug("[ReadStatus] 채널 참여(읽음 상태 생성) 시작 - userId={}, channelId={}", userId, channelId);
+
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> UserNotFoundException.withId(userId));
+                .orElseThrow(() -> {
+                    log.warn("[ReadStatus] 읽음 상태 생성 실패 (존재하지 않는 사용자) - userId={}", userId);
+                    return UserNotFoundException.withId(userId);
+                });
         Channel channel = channelRepository.findById(channelId)
-                .orElseThrow(() -> ChannelNotFoundException.withId(channelId));
+                .orElseThrow(() -> {
+                    log.warn("[ReadStatus] 읽음 상태 생성 실패 (존재하지 않는 채널) - channelId={}", channelId);
+                    return ChannelNotFoundException.withId(channelId);
+                });
 
         if (readStatusRepository.findByChannelIdAndUserId(channelId, userId).isPresent()) {
+            log.warn("[ReadStatus] 읽음 상태 생성 실패 (이미 참여 중인 채널) - userId={}, channelId={}", userId, channelId);
             throw DuplicateReadStatusException.of(userId, channelId);
         }
 
         ReadStatus readStatus = new ReadStatus(user, channel);
         readStatusRepository.save(readStatus);
+
+        log.info("[ReadStatus] 채널 참여(읽음 상태 생성) 완료 - readStatusId={}, userId={}, channelId={}",
+                readStatus.getId(), userId, channelId);
         return readStatusMapper.toDto(readStatus);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ReadStatusDto findById(UUID id) {
+        log.debug("[ReadStatus] 단건 조회 요청 - readStatusId={}", id);
+
         ReadStatus readStatus = readStatusRepository.findById(id)
-                .orElseThrow(() -> ReadStatusNotFoundException.withId(id));
+                .orElseThrow(() -> {
+                    log.warn("[ReadStatus] 단건 조회 실패 (존재하지 않는 읽음 상태) - readStatusId={}", id);
+                    return ReadStatusNotFoundException.withId(id);
+                });
 
         return readStatusMapper.toDto(readStatus);
     }
@@ -70,8 +89,15 @@ public class BasicReadStatusService implements ReadStatusService {
     public PageResponse<ReadStatusDto> findAllByUserId(ReadStatusFindAllRequest findRequest, Pageable pageable) {
         UUID userId = findRequest.userId();
         Instant cursor = findRequest.cursor() != null ? findRequest.cursor() : Instant.now();
+
+        log.debug("[ReadStatus] 사용자 읽음 상태 목록 조회 시작 - userId={}, cursor={}, pageSize={}",
+                userId, cursor, pageable.getPageSize());
+
         Slice<ReadStatus> slice = readStatusRepository
                 .findAllByUserIdAndCreatedAtLessThanOrderByCreatedAtDesc(userId, cursor, pageable);
+
+        log.debug("[ReadStatus] 사용자 읽음 상태 목록 조회 완료 - userId={}, fetchedCount={}, hasNext={}",
+                userId, slice.getNumberOfElements(), slice.hasNext());
 
         return pageableMapper.toPageResponse(slice, BaseEntity::getCreatedAt, readStatusMapper::toDto);
     }
@@ -79,19 +105,33 @@ public class BasicReadStatusService implements ReadStatusService {
     @Override
     public ReadStatusDto update(UUID id, ReadStatusUpdateRequest updateRequest) {
         Instant lastReadTime = updateRequest.newLastReadAt();
+        log.debug("[ReadStatus] 마지막 읽음 시간 갱신 시작 - readStatusId={}, newLastReadAt={}", id, lastReadTime);
 
         ReadStatus readStatus = readStatusRepository.findById(id)
-                .orElseThrow(() -> ReadStatusNotFoundException.withId(id));
+                .orElseThrow(() -> {
+                    log.warn("[ReadStatus] 마지막 읽음 시간 갱신 실패 (존재하지 않는 읽음 상태) - readStatusId={}", id);
+                    return ReadStatusNotFoundException.withId(id);
+                });
 
         readStatus.update(lastReadTime);
+
+        log.debug("[ReadStatus] 마지막 읽음 시간 갱신 완료 - readStatusId={}, lastReadAt={}", id, lastReadTime);
         return readStatusMapper.toDto(readStatus);
     }
 
     @Override
     public void delete(UUID id) {
+        log.debug("[ReadStatus] 읽음 상태 삭제 시작 - readStatusId={}", id);
+
         ReadStatus readStatus = readStatusRepository.findById(id)
-                .orElseThrow(() -> ReadStatusNotFoundException.withId(id));
-        
+                .orElseThrow(() -> {
+                    log.warn("[ReadStatus] 읽음 상태 삭제 실패 (존재하지 않는 읽음 상태) - readStatusId={}", id);
+                    return ReadStatusNotFoundException.withId(id);
+                });
+
         readStatusRepository.delete(readStatus);
+
+        log.info("[ReadStatus] 읽음 상태 삭제 완료 - readStatusId={}, userId={}, channelId={}",
+                id, readStatus.getUser().getId(), readStatus.getChannel().getId());
     }
 }
