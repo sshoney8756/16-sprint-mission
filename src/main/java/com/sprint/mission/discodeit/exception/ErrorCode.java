@@ -30,7 +30,13 @@ public enum ErrorCode {
 
     // 바이너리 데이터
     BINARY_CONTENT_NOT_FOUND(HttpStatus.NOT_FOUND, "파일 메타데이터를 찾을 수 없습니다."),
-    BINARY_CONTENT_STORAGE_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "파일 저장 또는 조회 중 서버 오류가 발생했습니다."),
+    BINARY_CONTENT_READ_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "파일 데이터를 읽는 중 오류가 발생했습니다."),
+
+    // 파일 저장소
+    STORAGE_FILE_ALREADY_EXISTS(HttpStatus.CONFLICT, "저장소에 이미 동일한 파일이 존재합니다."),
+    STORAGE_FILE_NOT_FOUND(HttpStatus.INTERNAL_SERVER_ERROR, "저장소에서 실제 파일을 찾을 수 없습니다."),
+    STORAGE_IO_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "파일 입출력 처리 중 오류가 발생했습니다."),
+
 
     // 기본 예외
     INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "잘못된 요청 값입니다."),

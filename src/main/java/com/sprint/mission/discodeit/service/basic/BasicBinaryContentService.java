@@ -2,6 +2,8 @@ package com.sprint.mission.discodeit.service.basic;
 
 import com.sprint.mission.discodeit.dto.BinaryContentDto;
 import com.sprint.mission.discodeit.entity.BinaryContent;
+import com.sprint.mission.discodeit.exception.binarycontent.BinaryContentNotFoundException;
+import com.sprint.mission.discodeit.exception.binarycontent.BinaryContentReadException;
 import com.sprint.mission.discodeit.mapper.BinaryContentMapper;
 import com.sprint.mission.discodeit.repository.BinaryContentRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
@@ -11,7 +13,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -44,7 +45,7 @@ public class BasicBinaryContentService implements BinaryContentService {
         try {
             storage.put(binaryContent.getId(), multipartFile.getBytes());
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw BinaryContentReadException.of(fileName, e);
         }
         return binaryContent;
     }
@@ -53,7 +54,7 @@ public class BasicBinaryContentService implements BinaryContentService {
     @Transactional(readOnly = true)
     public BinaryContentDto findById(UUID id) {
         BinaryContent binaryContent = binaryContentRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("바이너리 데이터가 존재하지 않습니다."));
+                .orElseThrow(() -> BinaryContentNotFoundException.withId(id));
         return mapper.toDto(binaryContent);
     }
 
@@ -73,7 +74,7 @@ public class BasicBinaryContentService implements BinaryContentService {
 
         List<BinaryContent> binaryContents = binaryContentRepository.findAllById(distinctIds);
         if (binaryContents.size() != distinctIds.size()) {
-            throw new IllegalStateException("조회 개채들 중 존재하지 않는 바이너리 데이터가 있습니다.");
+            throw BinaryContentNotFoundException.withIds(distinctIds);
         }
 
         return binaryContents
@@ -85,7 +86,7 @@ public class BasicBinaryContentService implements BinaryContentService {
     @Override
     public void delete(UUID id) {
         BinaryContent binaryContent = binaryContentRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("존재하지 않는 바이너리 데이터입니다."));
+                .orElseThrow(() -> BinaryContentNotFoundException.withId(id));
 
         userRepository.findByProfileId(id).ifPresent(user -> {
             user.setProfile(null);

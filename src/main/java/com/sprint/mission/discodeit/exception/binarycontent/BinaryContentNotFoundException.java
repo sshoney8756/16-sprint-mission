@@ -1,10 +1,20 @@
 package com.sprint.mission.discodeit.exception.binarycontent;
 
 import com.sprint.mission.discodeit.exception.ErrorCode;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class BinaryContentNotFoundException extends BinaryContentException {
-    public BinaryContentNotFoundException(ErrorCode errorCode, Map<String, Object> details) {
-        super(errorCode, details);
+    public BinaryContentNotFoundException(Map<String, Object> details) {
+        super(ErrorCode.BINARY_CONTENT_NOT_FOUND, details);
+    }
+
+    public static BinaryContentNotFoundException withId(UUID id) {
+        return new BinaryContentNotFoundException(Map.of("id", id));
+    }
+
+    public static BinaryContentNotFoundException withIds(List<UUID> ids) {
+        return new BinaryContentNotFoundException(Map.of("ids", ids));
     }
 }

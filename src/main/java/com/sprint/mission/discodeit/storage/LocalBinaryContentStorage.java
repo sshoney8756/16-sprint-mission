@@ -1,14 +1,15 @@
 package com.sprint.mission.discodeit.storage;
 
 import com.sprint.mission.discodeit.dto.BinaryContentDto;
+import com.sprint.mission.discodeit.exception.storage.StorageFileAlreadyExistsException;
+import com.sprint.mission.discodeit.exception.storage.StorageFileNotFoundException;
+import com.sprint.mission.discodeit.exception.storage.StorageIoException;
 import jakarta.annotation.PostConstruct;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -39,19 +40,19 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
         try {
             Files.createDirectories(root);
         } catch (IOException e) {
-            throw new UncheckedIOException(e.getMessage(), e);
+            throw StorageIoException.of("init", e);
         }
     }
 
     @Override
     public UUID put(UUID id, byte[] bytes) {
         Path path = resolvePath(id);
-        if (Files.exists(path)) throw new IllegalStateException("이미 존재하는 파일입니다.");
+        if (Files.exists(path)) throw StorageFileAlreadyExistsException.withId(id);
 
         try {
             Files.write(path, bytes);
         } catch (IOException e) {
-            throw new UncheckedIOException(e.getMessage(), e);
+            throw StorageIoException.of("put", id, e);
         }
         return id;
     }
@@ -59,12 +60,12 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
     @Override
     public InputStream get(UUID id) {
         Path path = resolvePath(id);
-        if (Files.notExists(path)) throw new NoSuchElementException("존재하지 않는 파일입니다.");
+        if (Files.notExists(path)) throw StorageFileNotFoundException.withId(id);
 
         try {
             return Files.newInputStream(path);
         } catch (IOException e) {
-            throw new UncheckedIOException(e.getMessage(), e);
+            throw StorageIoException.of("get", id, e);
         }
     }
 
