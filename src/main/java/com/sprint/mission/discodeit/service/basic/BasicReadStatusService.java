@@ -58,6 +58,7 @@ public class BasicReadStatusService implements ReadStatusService {
     public ReadStatusDto findById(UUID id) {
         ReadStatus readStatus = readStatusRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태가 존재하지 않습니다."));
+
         return readStatusMapper.toDto(readStatus);
     }
 
@@ -66,10 +67,8 @@ public class BasicReadStatusService implements ReadStatusService {
     public PageResponse<ReadStatusDto> findAllByUserId(ReadStatusFindAllRequest findRequest, Pageable pageable) {
         UUID userId = findRequest.userId();
         Instant cursor = findRequest.cursor() != null ? findRequest.cursor() : Instant.now();
-        Slice<ReadStatus> slice = readStatusRepository.findAllByUserIdAndCreatedAtLessThanOrderByCreatedAtDesc(
-                userId,
-                cursor,
-                pageable);
+        Slice<ReadStatus> slice = readStatusRepository
+                .findAllByUserIdAndCreatedAtLessThanOrderByCreatedAtDesc(userId, cursor, pageable);
 
         return pageableMapper.toPageResponse(slice, BaseEntity::getCreatedAt, readStatusMapper::toDto);
     }
@@ -80,6 +79,7 @@ public class BasicReadStatusService implements ReadStatusService {
 
         ReadStatus readStatus = readStatusRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태가 존재하지 않습니다."));
+
         readStatus.update(lastReadTime);
         return readStatusMapper.toDto(readStatus);
     }
@@ -88,6 +88,7 @@ public class BasicReadStatusService implements ReadStatusService {
     public void delete(UUID id) {
         ReadStatus readStatus = readStatusRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태가 존재하지 않습니다."));
+        
         readStatusRepository.delete(readStatus);
     }
 }

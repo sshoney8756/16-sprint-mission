@@ -72,8 +72,9 @@ public class BasicBinaryContentService implements BinaryContentService {
         List<UUID> distinctIds = new ArrayList<>(new LinkedHashSet<>(binaryContentIds));
 
         List<BinaryContent> binaryContents = binaryContentRepository.findAllById(distinctIds);
-        if (binaryContents.size() != distinctIds.size())
+        if (binaryContents.size() != distinctIds.size()) {
             throw new IllegalStateException("조회 개채들 중 존재하지 않는 바이너리 데이터가 있습니다.");
+        }
 
         return binaryContents
                 .stream()

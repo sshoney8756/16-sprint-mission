@@ -46,6 +46,7 @@ public class BasicUserStatusService implements UserStatusService {
     public UserStatusDto findById(UUID id) {
         UserStatus userStatus = userStatusRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+
         return mapper.toDto(userStatus);
     }
 
@@ -54,6 +55,7 @@ public class BasicUserStatusService implements UserStatusService {
     public UserStatusDto findByUserId(UUID userId) {
         UserStatus userStatus = userStatusRepository.findByUserId(userId)
                 .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+
         return mapper.toDto(userStatus);
     }
 
@@ -69,9 +71,9 @@ public class BasicUserStatusService implements UserStatusService {
     @Override
     public UserStatusDto update(UUID id, UserStatusUpdateRequest updateRequest) {
         Instant lastActiveTime = updateRequest.newLastActiveAt();
-
         UserStatus userStatus = userStatusRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+
         userStatus.update(lastActiveTime);
         return mapper.toDto(userStatus);
     }
@@ -79,9 +81,9 @@ public class BasicUserStatusService implements UserStatusService {
     @Override
     public UserStatusDto updateByUserId(UUID userId, UserStatusUpdateRequest updateRequest) {
         Instant lastActiveTime = updateRequest.newLastActiveAt();
-
         UserStatus userStatus = userStatusRepository.findByUserId(userId)
                 .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+
         userStatus.update(lastActiveTime);
         return mapper.toDto(userStatus);
     }
@@ -90,6 +92,7 @@ public class BasicUserStatusService implements UserStatusService {
     public void delete(UUID id) {
         UserStatus userStatus = userStatusRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+
         userStatusRepository.delete(userStatus);
     }
 }

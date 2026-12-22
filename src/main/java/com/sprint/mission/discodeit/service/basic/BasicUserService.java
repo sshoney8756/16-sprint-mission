@@ -69,6 +69,7 @@ public class BasicUserService implements UserService {
     public UserDto findById(UUID id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("사용자가 존재하지 않습니다."));
+
         return userMapper.toDto(user);
     }
 
@@ -77,6 +78,7 @@ public class BasicUserService implements UserService {
     public PageResponse<UserDto> findAll(Instant requestCursor, Pageable pageable) {
         Instant cursor = requestCursor != null ? requestCursor : Instant.now();
         Slice<User> slice = userRepository.findAllByCreatedAtLessThanOrderByCreatedAtDesc(cursor, pageable);
+
         return pageableMapper.toPageResponse(slice, BaseEntity::getCreatedAt, userMapper::toDto);
     }
 

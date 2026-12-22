@@ -69,6 +69,7 @@ public class BasicMessageService implements MessageService {
 
         Message message = messageRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("수정할 메세지가 존재하지 않습니다."));
+
         message.update(newContent);
         return messageMapper.toDto(message);
     }
@@ -100,7 +101,9 @@ public class BasicMessageService implements MessageService {
     public void delete(UUID id) {
         Message message = messageRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("삭제할 메세지가 존재하지 않습니다."));
+
         List<BinaryContent> attachments = message.getAttachments();
+
         binaryContentRepository.deleteAll(attachments);
         messageRepository.delete(message);
     }
