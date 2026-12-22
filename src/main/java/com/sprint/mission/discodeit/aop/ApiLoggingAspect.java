@@ -17,25 +17,27 @@ public class ApiLoggingAspect {
     @Around("execution(* com.sprint.mission.discodeit.controller..*(..))")
     public Object logApi(ProceedingJoinPoint joinPoint) throws Throwable {
         long startTime = System.currentTimeMillis();
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = (attributes != null) ? attributes.getRequest() : null;
+        HttpServletResponse response = (attributes != null) ? attributes.getResponse() : null;
+
+        String method = (request != null) ? request.getMethod() : "UNKNOWN";
+        String uri = (request != null) ? request.getRequestURI() : "UNKNOWN";
 
         try {
-            return joinPoint.proceed();
-        } finally {
+            Object result = joinPoint.proceed();
             long duration = System.currentTimeMillis() - startTime;
-            ServletRequestAttributes attributes =
-                    (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            int status = (response != null) ? response.getStatus() : 200;
 
-            if (attributes != null) {
-                HttpServletRequest request = attributes.getRequest();
-                HttpServletResponse response = attributes.getResponse();
+            log.info("[API] 요청 완료 - method={}, uri={}, status={}, duration={}ms", method, uri,
+                    status, duration);
+            return result;
 
-                String method = request.getMethod();
-                String uri = request.getRequestURI();
-                int status = (response != null) ? response.getStatus() : 0;
-
-                log.info("[API] 요청 완료 - method={}, uri={}, status={}, duration={}ms",
-                        method, uri, status, duration);
-            }
+        } catch (Throwable e) {
+            long duration = System.currentTimeMillis() - startTime;
+            log.debug("[API] 요청 실패 - method={}, uri={}, exception={}, message={}, duration={}ms",
+                    method, uri, e.getClass().getSimpleName(), e.getMessage(), duration);
+            throw e;
         }
     }
 }
