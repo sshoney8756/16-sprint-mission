@@ -8,6 +8,8 @@ import com.sprint.mission.discodeit.entity.BinaryContent;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.entity.UserStatus;
 import com.sprint.mission.discodeit.entity.base.BaseEntity;
+import com.sprint.mission.discodeit.exception.user.DuplicateUserException;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
 import com.sprint.mission.discodeit.mapper.PageableMapper;
 import com.sprint.mission.discodeit.mapper.UserMapper;
 import com.sprint.mission.discodeit.repository.ReadStatusRepository;
@@ -16,7 +18,6 @@ import com.sprint.mission.discodeit.repository.UserStatusRepository;
 import com.sprint.mission.discodeit.service.BinaryContentService;
 import com.sprint.mission.discodeit.service.UserService;
 import java.time.Instant;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -38,19 +39,19 @@ public class BasicUserService implements UserService {
 
     @Override
     public UserDto create(UserCreateRequest createRequest, MultipartFile profileImage) {
-        String name = createRequest.username();
+        String username = createRequest.username();
         String email = createRequest.email();
         String password = createRequest.password();
 
-        if (userRepository.existsByUsername(name)) {
-            throw new IllegalArgumentException("이미 같은 이름의 사용자가 존재합니다. 이름: %s".formatted(name));
+        if (userRepository.existsByUsername(username)) {
+            throw DuplicateUserException.withUsername(username);
         }
 
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("이미 같은 이메일의 사용자가 존재합니다. 이메일: %s".formatted(email));
+            throw DuplicateUserException.withEmail(email);
         }
 
-        User user = new User(name, email, password);
+        User user = new User(username, email, password);
 
         if (profileImage != null && !profileImage.isEmpty()) {
             BinaryContent binaryContent = binaryContentService.createAndSaveEntityFromMultipartFile(profileImage);
@@ -68,7 +69,7 @@ public class BasicUserService implements UserService {
     @Transactional(readOnly = true)
     public UserDto findById(UUID id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("사용자가 존재하지 않습니다."));
+                .orElseThrow(() -> UserNotFoundException.withId(id));
 
         return userMapper.toDto(user);
     }
@@ -85,19 +86,19 @@ public class BasicUserService implements UserService {
     @Override
     public UserDto update(UUID userId, UserUpdateRequest updateRequest, MultipartFile profileImage) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("수정할 사용자가 존재하지 않습니다."));
+                .orElseThrow(() -> UserNotFoundException.withId(userId));
         String newName = updateRequest.newUsername();
         String newEmail = updateRequest.newEmail();
         String newPassword = updateRequest.newPassword();
 
         userRepository.findByUsername(newName).ifPresent((existingUser) -> {
             if (!existingUser.getId().equals(userId)) {
-                throw new IllegalArgumentException("이미 수정할 이름과 같은 이름의 사용자가 존재합니다. 이름: %s".formatted(existingUser.getUsername()));
+                throw DuplicateUserException.withUsername(newName);
             }
         });
         userRepository.findByEmail(newEmail).ifPresent((existingUser) -> {
             if (!existingUser.getId().equals(userId)) {
-                throw new IllegalArgumentException("이미 수정할 이메일과 같은 이메일의 사용자가 존재합니다. 이메일: %s".formatted(existingUser.getEmail()));
+                throw DuplicateUserException.withEmail(newEmail);
             }
         });
 
@@ -113,7 +114,7 @@ public class BasicUserService implements UserService {
     @Override
     public void delete(UUID id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("삭제할 사용자가 존재하지 않습니다."));
+                .orElseThrow(() -> UserNotFoundException.withId(id));
 
         if (user.getProfile() != null) {
             user.setProfile(null);
