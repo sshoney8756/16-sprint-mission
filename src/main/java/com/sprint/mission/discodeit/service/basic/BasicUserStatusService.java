@@ -33,9 +33,10 @@ public class BasicUserStatusService implements UserStatusService {
         Instant lastActiveTime = createRequest.lastActiveTime();
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태를 생성할 사용자가 존재하지 않습니다."));
-        if (userStatusRepository.findByUserId(userId).isPresent()) {
-            throw new IllegalStateException("사용자 접속 상태가 이미 존재합니다.");
+                .orElseThrow(() -> UserNotFoundException.withId(userId));
+
+        if (userStatusRepository.existsByUserId(userId)) {
+            throw DuplicateUserStatusException.withUserId(userId);
         }
 
         UserStatus userStatus = new UserStatus(user, lastActiveTime);
