@@ -4,16 +4,16 @@ import com.sprint.mission.discodeit.exception.DiscodeitException;
 import com.sprint.mission.discodeit.exception.ErrorCode;
 import java.util.Map;
 
-public class MessageException extends DiscodeitException {
-    public MessageException(ErrorCode errorCode, Map<String, Object> details) {
+public abstract class MessageException extends DiscodeitException {
+    protected MessageException(ErrorCode errorCode, Map<String, Object> details) {
         super(errorCode, details);
     }
 
-    public MessageException(ErrorCode errorCode) {
+    protected MessageException(ErrorCode errorCode) {
         super(errorCode);
     }
 
-    public MessageException(ErrorCode errorCode, Map<String, Object> details, Throwable cause) {
+    protected MessageException(ErrorCode errorCode, Map<String, Object> details, Throwable cause) {
         super(errorCode, details, cause);
     }
 }
