@@ -10,11 +10,11 @@ public class BinaryContentNotFoundException extends BinaryContentException {
         super(ErrorCode.BINARY_CONTENT_NOT_FOUND, details);
     }
 
-    public static BinaryContentNotFoundException withId(UUID id) {
-        return new BinaryContentNotFoundException(Map.of("id", id));
+    public static BinaryContentNotFoundException withId(UUID binaryContentId) {
+        return new BinaryContentNotFoundException(Map.of("binaryContentId", binaryContentId));
     }
 
-    public static BinaryContentNotFoundException withIds(List<UUID> ids) {
-        return new BinaryContentNotFoundException(Map.of("ids", ids));
+    public static BinaryContentNotFoundException withIds(List<UUID> binaryContentIds) {
+        return new BinaryContentNotFoundException(Map.of("binaryContentIds", binaryContentIds));
     }
 }

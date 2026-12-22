@@ -9,7 +9,7 @@ public class StorageFileAlreadyExistsException extends StorageException {
         super(ErrorCode.STORAGE_FILE_ALREADY_EXISTS, details);
     }
 
-    public static StorageFileAlreadyExistsException withId(UUID id) {
-        return new StorageFileAlreadyExistsException(Map.of("id", id));
+    public static StorageFileAlreadyExistsException withId(UUID binaryContentId) {
+        return new StorageFileAlreadyExistsException(Map.of("binaryContentId", binaryContentId));
     }
 }

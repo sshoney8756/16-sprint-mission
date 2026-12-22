@@ -9,8 +9,8 @@ public class UserStatusNotFoundException extends UserStatusException {
         super(ErrorCode.USER_STATUS_NOT_FOUND, details);
     }
 
-    public static UserStatusNotFoundException withId(UUID id) {
-        return new UserStatusNotFoundException(Map.of("id", id));
+    public static UserStatusNotFoundException withId(UUID userStatusId) {
+        return new UserStatusNotFoundException(Map.of("userStatusId", userStatusId));
     }
 
     public static UserStatusNotFoundException withUserId(UUID userId) {

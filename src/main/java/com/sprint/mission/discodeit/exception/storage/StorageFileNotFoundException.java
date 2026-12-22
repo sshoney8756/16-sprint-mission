@@ -9,7 +9,7 @@ public class StorageFileNotFoundException extends StorageException {
         super(ErrorCode.STORAGE_FILE_NOT_FOUND, details);
     }
 
-    public static StorageFileNotFoundException withId(UUID id) {
-        return new StorageFileNotFoundException(Map.of("id", id));
+    public static StorageFileNotFoundException withId(UUID binaryContentId) {
+        return new StorageFileNotFoundException(Map.of("binaryContentId", binaryContentId));
     }
 }

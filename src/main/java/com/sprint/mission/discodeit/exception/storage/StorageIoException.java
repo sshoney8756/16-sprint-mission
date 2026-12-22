@@ -10,9 +10,9 @@ public class StorageIoException extends StorageException {
         super(ErrorCode.STORAGE_IO_ERROR, details, cause);
     }
 
-    public static StorageIoException of(String operation, UUID id, IOException cause) {
+    public static StorageIoException of(String operation, UUID binaryContentId, IOException cause) {
         return new StorageIoException(
-                Map.of("operation", operation, "id", id),
+                Map.of("operation", operation, "binaryContentId", binaryContentId),
                 cause
         );
     }

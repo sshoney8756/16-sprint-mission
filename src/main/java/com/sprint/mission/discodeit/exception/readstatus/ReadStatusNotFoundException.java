@@ -9,7 +9,7 @@ public class ReadStatusNotFoundException extends ReadStatusException {
         super(ErrorCode.READ_STATUS_NOT_FOUND, details);
     }
 
-    public static ReadStatusNotFoundException withId(UUID id) {
-        return new ReadStatusNotFoundException(Map.of("id", id));
+    public static ReadStatusNotFoundException withId(UUID readStatusId) {
+        return new ReadStatusNotFoundException(Map.of("readStatusId", readStatusId));
     }
 }

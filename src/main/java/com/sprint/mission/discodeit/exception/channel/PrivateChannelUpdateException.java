@@ -9,7 +9,7 @@ public class PrivateChannelUpdateException extends ChannelException {
         super(ErrorCode.PRIVATE_CHANNEL_UPDATE_NOT_ALLOWED, details);
     }
 
-    public static PrivateChannelUpdateException withId(UUID id) {
-        return new PrivateChannelUpdateException(Map.of("id", id));
+    public static PrivateChannelUpdateException withId(UUID channelId) {
+        return new PrivateChannelUpdateException(Map.of("channelId", channelId));
     }
 }

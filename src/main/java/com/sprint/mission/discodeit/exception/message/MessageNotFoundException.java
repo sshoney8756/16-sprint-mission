@@ -9,7 +9,7 @@ public class MessageNotFoundException extends MessageException {
         super(ErrorCode.MESSAGE_NOT_FOUND, details);
     }
 
-    public static MessageNotFoundException withId(UUID id) {
-        return new MessageNotFoundException(Map.of("id", id));
+    public static MessageNotFoundException withId(UUID messageId) {
+        return new MessageNotFoundException(Map.of("messageId", messageId));
     }
 }
