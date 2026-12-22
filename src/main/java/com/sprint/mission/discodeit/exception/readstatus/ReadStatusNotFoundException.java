@@ -2,9 +2,14 @@ package com.sprint.mission.discodeit.exception.readstatus;
 
 import com.sprint.mission.discodeit.exception.ErrorCode;
 import java.util.Map;
+import java.util.UUID;
 
 public class ReadStatusNotFoundException extends ReadStatusException {
-    public ReadStatusNotFoundException(ErrorCode errorCode, Map<String, Object> details) {
-        super(errorCode, details);
+    public ReadStatusNotFoundException(Map<String, Object> details) {
+        super(ErrorCode.READ_STATUS_NOT_FOUND, details);
+    }
+
+    public static ReadStatusNotFoundException of(UUID id) {
+        return new ReadStatusNotFoundException(Map.of("id", id));
     }
 }

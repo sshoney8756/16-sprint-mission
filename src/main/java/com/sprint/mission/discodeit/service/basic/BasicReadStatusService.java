@@ -9,6 +9,10 @@ import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ReadStatus;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.entity.base.BaseEntity;
+import com.sprint.mission.discodeit.exception.channel.ChannelNotFoundException;
+import com.sprint.mission.discodeit.exception.readstatus.DuplicateReadStatusException;
+import com.sprint.mission.discodeit.exception.readstatus.ReadStatusNotFoundException;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
 import com.sprint.mission.discodeit.mapper.PageableMapper;
 import com.sprint.mission.discodeit.mapper.ReadStatusMapper;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
@@ -16,7 +20,6 @@ import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.ReadStatusService;
 import java.time.Instant;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -40,12 +43,12 @@ public class BasicReadStatusService implements ReadStatusService {
         UUID channelId = createRequest.channelId();
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태를 생성에 대한 사용자가 존재하지 않습니다."));
+                .orElseThrow(() -> UserNotFoundException.of(userId));
         Channel channel = channelRepository.findById(channelId)
-                .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태 생성에 대한 채널이 존재하지 않습니다."));
+                .orElseThrow(() -> ChannelNotFoundException.of(channelId));
 
         if (readStatusRepository.findByChannelIdAndUserId(channelId, userId).isPresent()) {
-            throw new IllegalArgumentException("이미 메세지 읽음 상태가 존재합니다.");
+            throw DuplicateReadStatusException.of(userId, channelId);
         }
 
         ReadStatus readStatus = new ReadStatus(user, channel);
@@ -57,7 +60,7 @@ public class BasicReadStatusService implements ReadStatusService {
     @Transactional(readOnly = true)
     public ReadStatusDto findById(UUID id) {
         ReadStatus readStatus = readStatusRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태가 존재하지 않습니다."));
+                .orElseThrow(() -> ReadStatusNotFoundException.of(id));
 
         return readStatusMapper.toDto(readStatus);
     }
@@ -78,7 +81,7 @@ public class BasicReadStatusService implements ReadStatusService {
         Instant lastReadTime = updateRequest.newLastReadAt();
 
         ReadStatus readStatus = readStatusRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태가 존재하지 않습니다."));
+                .orElseThrow(() -> ReadStatusNotFoundException.of(id));
 
         readStatus.update(lastReadTime);
         return readStatusMapper.toDto(readStatus);
@@ -87,7 +90,7 @@ public class BasicReadStatusService implements ReadStatusService {
     @Override
     public void delete(UUID id) {
         ReadStatus readStatus = readStatusRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("메세지 읽음 상태가 존재하지 않습니다."));
+                .orElseThrow(() -> ReadStatusNotFoundException.of(id));
         
         readStatusRepository.delete(readStatus);
     }
