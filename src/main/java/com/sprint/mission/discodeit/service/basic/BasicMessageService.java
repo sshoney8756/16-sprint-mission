@@ -56,8 +56,7 @@ public class BasicMessageService implements MessageService {
         Message message = new Message(author, channel, content);
 
         if (attachments != null && !attachments.isEmpty()) {
-            List<BinaryContent> binaryContents = attachments.stream().map(binaryContentService::createEntity).toList();
-            binaryContentRepository.saveAll(binaryContents);
+            List<BinaryContent> binaryContents = attachments.stream().map(binaryContentService::createAndSaveEntityFromMultipartFile).toList();
             binaryContents.forEach(message::addAttachment);
         }
         messageRepository.save(message);

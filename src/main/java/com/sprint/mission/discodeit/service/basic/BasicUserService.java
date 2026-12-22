@@ -53,7 +53,7 @@ public class BasicUserService implements UserService {
         User user = new User(name, email, password);
 
         if (profileImage != null && !profileImage.isEmpty()) {
-            BinaryContent binaryContent = binaryContentService.createEntity(profileImage);
+            BinaryContent binaryContent = binaryContentService.createAndSaveEntityFromMultipartFile(profileImage);
             user.setProfile(binaryContent);
         }
         userRepository.save(user);
@@ -102,7 +102,7 @@ public class BasicUserService implements UserService {
         user.update(newName, newEmail, newPassword);
 
         if (profileImage != null && !profileImage.isEmpty()) {
-            BinaryContent binaryContent = binaryContentService.createEntity(profileImage);
+            BinaryContent binaryContent = binaryContentService.createAndSaveEntityFromMultipartFile(profileImage);
             user.setProfile(binaryContent);
         }
         return userMapper.toDto(user);

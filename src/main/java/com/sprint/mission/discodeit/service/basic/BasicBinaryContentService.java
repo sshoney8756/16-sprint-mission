@@ -29,12 +29,12 @@ public class BasicBinaryContentService implements BinaryContentService {
 
     @Override
     public BinaryContentDto create(MultipartFile createRequest) {
-        BinaryContent binaryContent = createEntity(createRequest);
+        BinaryContent binaryContent = createAndSaveEntityFromMultipartFile(createRequest);
         return mapper.toDto(binaryContent);
     }
 
     @Override
-    public BinaryContent createEntity(MultipartFile multipartFile) {
+    public BinaryContent createAndSaveEntityFromMultipartFile(MultipartFile multipartFile) {
         String fileName = multipartFile.getOriginalFilename();
         Long size = multipartFile.getSize();
         String contentType = multipartFile.getContentType();

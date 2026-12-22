@@ -9,7 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 public interface BinaryContentService {
     BinaryContentDto create(MultipartFile createRequest);
 
-    BinaryContent createEntity(MultipartFile multipartFile);
+    BinaryContent createAndSaveEntityFromMultipartFile(MultipartFile multipartFile);
 
     BinaryContentDto findById(UUID id);
 
