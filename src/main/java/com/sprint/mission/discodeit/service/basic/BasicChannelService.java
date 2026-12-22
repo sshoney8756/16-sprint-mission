@@ -12,6 +12,9 @@ import com.sprint.mission.discodeit.entity.Message;
 import com.sprint.mission.discodeit.entity.ReadStatus;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.entity.base.BaseEntity;
+import com.sprint.mission.discodeit.exception.channel.ChannelNotFoundException;
+import com.sprint.mission.discodeit.exception.channel.PrivateChannelUpdateException;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
 import com.sprint.mission.discodeit.mapper.ChannelMapper;
 import com.sprint.mission.discodeit.mapper.PageableMapper;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
@@ -23,7 +26,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -60,7 +62,7 @@ public class BasicChannelService implements ChannelService {
 
         List<User> users = userRepository.findAllByIdIn(distinctUserIds);
         if (users.size() != distinctUserIds.size()) {
-            throw new IllegalArgumentException("비공개 채널에 가입 될 사용자 중 존재하지 않는 사용자가 포함되어 있습니다.");
+            throw UserNotFoundException.of(distinctUserIds);
         }
 
         channelRepository.save(channel);
@@ -89,9 +91,9 @@ public class BasicChannelService implements ChannelService {
     @Override
     public ChannelDto update(UUID id, PublicChannelUpdateRequest updateRequest) {
         Channel channel = channelRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("수정할 채널이 존재하지 않습니다."));
+                .orElseThrow(() -> ChannelNotFoundException.of(id));
         if (channel.getType() == ChannelType.PRIVATE) {
-            throw new IllegalArgumentException("비공개 채널은 수정할 수 없습니다.");
+            throw PrivateChannelUpdateException.of(id);
         }
 
         String newName = updateRequest.newName();
@@ -108,7 +110,7 @@ public class BasicChannelService implements ChannelService {
     @Override
     public void delete(UUID id) {
         Channel channel = channelRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("삭제할 채널이 존재하지 않습니다."));
+                .orElseThrow(() -> ChannelNotFoundException.of(id));
 
         messageRepository.deleteAll(messageRepository.findAllByChannelId(id));
         readStatusRepository.deleteAll(readStatusRepository.findAllByChannelId(id));
