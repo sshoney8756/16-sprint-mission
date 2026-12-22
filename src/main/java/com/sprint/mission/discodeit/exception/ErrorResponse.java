@@ -14,7 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 @Getter
 @AllArgsConstructor
 public class ErrorResponse {
-    @Schema(description = "에러 발생 시각")
+    @Schema(description = "에러 발생 시각", example = "2026-12-22T07:28:59.715219300Z")
     private Instant timestamp;
 
     @Schema(description = "에러 코드", example = "ERROR_CODE")
@@ -23,13 +23,13 @@ public class ErrorResponse {
     @Schema(description = "에러 메세지", example = "Error message")
     private String message;
 
-    @Schema(description = "상세 에러 내용")
+    @Schema(description = "상세 에러 내용", example = "\"username\": \"김코드\"")
     private Map<String, Object> details;
 
-    @Schema(description = "예외 타입")
+    @Schema(description = "예외 타입", example = "UserNotFoundException")
     private String exceptionType;
 
-    @Schema(description = "HTTP 상태 코드")
+    @Schema(description = "HTTP 상태 코드", example = "404")
     private int status;
 
     public static ErrorResponse of(DiscodeitException e) {
