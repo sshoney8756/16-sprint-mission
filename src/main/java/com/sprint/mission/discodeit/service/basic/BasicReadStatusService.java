@@ -43,9 +43,9 @@ public class BasicReadStatusService implements ReadStatusService {
         UUID channelId = createRequest.channelId();
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> UserNotFoundException.of(userId));
+                .orElseThrow(() -> UserNotFoundException.withId(userId));
         Channel channel = channelRepository.findById(channelId)
-                .orElseThrow(() -> ChannelNotFoundException.of(channelId));
+                .orElseThrow(() -> ChannelNotFoundException.withId(channelId));
 
         if (readStatusRepository.findByChannelIdAndUserId(channelId, userId).isPresent()) {
             throw DuplicateReadStatusException.of(userId, channelId);
@@ -60,7 +60,7 @@ public class BasicReadStatusService implements ReadStatusService {
     @Transactional(readOnly = true)
     public ReadStatusDto findById(UUID id) {
         ReadStatus readStatus = readStatusRepository.findById(id)
-                .orElseThrow(() -> ReadStatusNotFoundException.of(id));
+                .orElseThrow(() -> ReadStatusNotFoundException.withId(id));
 
         return readStatusMapper.toDto(readStatus);
     }
@@ -81,7 +81,7 @@ public class BasicReadStatusService implements ReadStatusService {
         Instant lastReadTime = updateRequest.newLastReadAt();
 
         ReadStatus readStatus = readStatusRepository.findById(id)
-                .orElseThrow(() -> ReadStatusNotFoundException.of(id));
+                .orElseThrow(() -> ReadStatusNotFoundException.withId(id));
 
         readStatus.update(lastReadTime);
         return readStatusMapper.toDto(readStatus);
@@ -90,7 +90,7 @@ public class BasicReadStatusService implements ReadStatusService {
     @Override
     public void delete(UUID id) {
         ReadStatus readStatus = readStatusRepository.findById(id)
-                .orElseThrow(() -> ReadStatusNotFoundException.of(id));
+                .orElseThrow(() -> ReadStatusNotFoundException.withId(id));
         
         readStatusRepository.delete(readStatus);
     }

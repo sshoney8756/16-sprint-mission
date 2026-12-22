@@ -54,7 +54,7 @@ public class BasicBinaryContentService implements BinaryContentService {
     @Transactional(readOnly = true)
     public BinaryContentDto findById(UUID id) {
         BinaryContent binaryContent = binaryContentRepository.findById(id)
-                .orElseThrow(() -> BinaryContentNotFoundException.of(id));
+                .orElseThrow(() -> BinaryContentNotFoundException.withId(id));
         return mapper.toDto(binaryContent);
     }
 
@@ -74,7 +74,7 @@ public class BasicBinaryContentService implements BinaryContentService {
 
         List<BinaryContent> binaryContents = binaryContentRepository.findAllById(distinctIds);
         if (binaryContents.size() != distinctIds.size()) {
-            throw BinaryContentNotFoundException.of(distinctIds);
+            throw BinaryContentNotFoundException.withIds(distinctIds);
         }
 
         return binaryContents
@@ -86,7 +86,7 @@ public class BasicBinaryContentService implements BinaryContentService {
     @Override
     public void delete(UUID id) {
         BinaryContent binaryContent = binaryContentRepository.findById(id)
-                .orElseThrow(() -> BinaryContentNotFoundException.of(id));
+                .orElseThrow(() -> BinaryContentNotFoundException.withId(id));
 
         userRepository.findByProfileId(id).ifPresent(user -> {
             user.setProfile(null);

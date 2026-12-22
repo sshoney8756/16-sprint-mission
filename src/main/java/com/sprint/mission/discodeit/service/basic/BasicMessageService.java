@@ -51,9 +51,9 @@ public class BasicMessageService implements MessageService {
         String content = createRequest.content();
 
         User author = userRepository.findById(authorId)
-                .orElseThrow(() -> UserNotFoundException.of(authorId));
+                .orElseThrow(() -> UserNotFoundException.withId(authorId));
         Channel channel = channelRepository.findById(channelId)
-                .orElseThrow(() -> ChannelNotFoundException.of(channelId));
+                .orElseThrow(() -> ChannelNotFoundException.withId(channelId));
 
         Message message = new Message(author, channel, content);
 
@@ -70,7 +70,7 @@ public class BasicMessageService implements MessageService {
         String newContent = updateRequest.newContent();
 
         Message message = messageRepository.findById(id)
-                .orElseThrow(() -> MessageNotFoundException.of(id));
+                .orElseThrow(() -> MessageNotFoundException.withId(id));
 
         message.update(newContent);
         return messageMapper.toDto(message);
@@ -80,7 +80,7 @@ public class BasicMessageService implements MessageService {
     @Override
     public MessageDto findById(UUID id) {
         Message message = messageRepository.findById(id)
-                .orElseThrow(() -> MessageNotFoundException.of(id));
+                .orElseThrow(() -> MessageNotFoundException.withId(id));
         return messageMapper.toDto(message);
     }
 
@@ -102,7 +102,7 @@ public class BasicMessageService implements MessageService {
     @Override
     public void delete(UUID id) {
         Message message = messageRepository.findById(id)
-                .orElseThrow(() -> MessageNotFoundException.of(id));
+                .orElseThrow(() -> MessageNotFoundException.withId(id));
 
         List<BinaryContent> attachments = message.getAttachments();
 

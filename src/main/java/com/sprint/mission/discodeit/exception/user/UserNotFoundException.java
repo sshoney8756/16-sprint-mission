@@ -10,11 +10,11 @@ public class UserNotFoundException extends UserException {
         super(ErrorCode.USER_NOT_FOUND, details);
     }
 
-    public static UserNotFoundException of(UUID id) {
+    public static UserNotFoundException withId(UUID id) {
         return new UserNotFoundException(Map.of("id", id));
     }
 
-    public static UserNotFoundException of(List<UUID> ids) {
+    public static UserNotFoundException withIds(List<UUID> ids) {
         return new UserNotFoundException(Map.of("ids", ids));
     }
 }

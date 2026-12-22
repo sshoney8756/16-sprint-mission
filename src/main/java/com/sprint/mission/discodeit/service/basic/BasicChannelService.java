@@ -62,7 +62,7 @@ public class BasicChannelService implements ChannelService {
 
         List<User> users = userRepository.findAllByIdIn(distinctUserIds);
         if (users.size() != distinctUserIds.size()) {
-            throw UserNotFoundException.of(distinctUserIds);
+            throw UserNotFoundException.withIds(distinctUserIds);
         }
 
         channelRepository.save(channel);
@@ -91,9 +91,9 @@ public class BasicChannelService implements ChannelService {
     @Override
     public ChannelDto update(UUID id, PublicChannelUpdateRequest updateRequest) {
         Channel channel = channelRepository.findById(id)
-                .orElseThrow(() -> ChannelNotFoundException.of(id));
+                .orElseThrow(() -> ChannelNotFoundException.withId(id));
         if (channel.getType() == ChannelType.PRIVATE) {
-            throw PrivateChannelUpdateException.of(id);
+            throw PrivateChannelUpdateException.withId(id);
         }
 
         String newName = updateRequest.newName();
@@ -110,7 +110,7 @@ public class BasicChannelService implements ChannelService {
     @Override
     public void delete(UUID id) {
         Channel channel = channelRepository.findById(id)
-                .orElseThrow(() -> ChannelNotFoundException.of(id));
+                .orElseThrow(() -> ChannelNotFoundException.withId(id));
 
         messageRepository.deleteAll(messageRepository.findAllByChannelId(id));
         readStatusRepository.deleteAll(readStatusRepository.findAllByChannelId(id));
