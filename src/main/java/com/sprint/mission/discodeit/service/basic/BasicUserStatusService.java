@@ -5,13 +5,15 @@ import com.sprint.mission.discodeit.dto.userstatus.UserStatusCreateRequest;
 import com.sprint.mission.discodeit.dto.userstatus.UserStatusUpdateRequest;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.entity.UserStatus;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
+import com.sprint.mission.discodeit.exception.userstatus.DuplicateUserStatusException;
+import com.sprint.mission.discodeit.exception.userstatus.UserStatusNotFoundException;
 import com.sprint.mission.discodeit.mapper.UserStatusMapper;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.repository.UserStatusRepository;
 import com.sprint.mission.discodeit.service.UserStatusService;
 import java.time.Instant;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -45,7 +47,7 @@ public class BasicUserStatusService implements UserStatusService {
     @Transactional(readOnly = true)
     public UserStatusDto findById(UUID id) {
         UserStatus userStatus = userStatusRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+                .orElseThrow(() -> UserStatusNotFoundException.withId(id));
 
         return mapper.toDto(userStatus);
     }
@@ -54,7 +56,7 @@ public class BasicUserStatusService implements UserStatusService {
     @Transactional(readOnly = true)
     public UserStatusDto findByUserId(UUID userId) {
         UserStatus userStatus = userStatusRepository.findByUserId(userId)
-                .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+                .orElseThrow(() -> UserStatusNotFoundException.withUserId(userId));
 
         return mapper.toDto(userStatus);
     }
@@ -72,7 +74,7 @@ public class BasicUserStatusService implements UserStatusService {
     public UserStatusDto update(UUID id, UserStatusUpdateRequest updateRequest) {
         Instant lastActiveTime = updateRequest.newLastActiveAt();
         UserStatus userStatus = userStatusRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+                .orElseThrow(() -> UserStatusNotFoundException.withId(id));
 
         userStatus.update(lastActiveTime);
         return mapper.toDto(userStatus);
@@ -82,7 +84,7 @@ public class BasicUserStatusService implements UserStatusService {
     public UserStatusDto updateByUserId(UUID userId, UserStatusUpdateRequest updateRequest) {
         Instant lastActiveTime = updateRequest.newLastActiveAt();
         UserStatus userStatus = userStatusRepository.findByUserId(userId)
-                .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+                .orElseThrow(() -> UserStatusNotFoundException.withUserId(userId));
 
         userStatus.update(lastActiveTime);
         return mapper.toDto(userStatus);
@@ -91,7 +93,7 @@ public class BasicUserStatusService implements UserStatusService {
     @Override
     public void delete(UUID id) {
         UserStatus userStatus = userStatusRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("사용자 접속 상태가 존재하지 않습니다."));
+                .orElseThrow(() -> UserStatusNotFoundException.withId(id));
 
         userStatusRepository.delete(userStatus);
     }
