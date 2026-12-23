@@ -57,7 +57,7 @@ public class MessageController implements MessageControllerDocs {
 
     @PatchMapping("/{messageId}")
     public ResponseEntity<MessageDto> updateMessage(@NotNull @PathVariable UUID messageId,
-                                                    @RequestBody MessageUpdateRequest updateRequest) {
+                                                    @Valid @RequestBody MessageUpdateRequest updateRequest) {
         return ResponseEntity.status(HttpStatus.OK).body(messageService.update(messageId, updateRequest));
     }
 

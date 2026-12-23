@@ -47,7 +47,7 @@ public class ChannelController implements ChannelControllerDocs {
 
     @PatchMapping("/{channelId}")
     public ResponseEntity<ChannelDto> updatePublicChannel(@NotNull @PathVariable UUID channelId,
-                                                          @RequestBody PublicChannelUpdateRequest updateRequest) {
+                                                          @Valid @RequestBody PublicChannelUpdateRequest updateRequest) {
         return ResponseEntity.status(HttpStatus.OK).body(channelService.update(channelId, updateRequest));
     }
 
