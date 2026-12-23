@@ -19,6 +19,7 @@ import com.sprint.mission.discodeit.fixture.ReadStatusFixture;
 import com.sprint.mission.discodeit.fixture.UserFixture;
 import com.sprint.mission.discodeit.mapper.ChannelMapper;
 import com.sprint.mission.discodeit.mapper.PageableMapper;
+import com.sprint.mission.discodeit.mapper.PageableMapperImpl;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
 import com.sprint.mission.discodeit.repository.MessageRepository;
 import com.sprint.mission.discodeit.repository.ReadStatusRepository;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -66,8 +68,8 @@ public class ChannelServiceTest {
     @Mock
     private ChannelMapper channelMapper;
 
-    @Mock
-    private PageableMapper pageableMapper;
+    @Spy
+    private PageableMapper pageableMapper = new PageableMapperImpl();
 
     @InjectMocks
     private BasicChannelService channelService;
