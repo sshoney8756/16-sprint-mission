@@ -66,14 +66,14 @@ public class BasicUserService implements UserService {
             log.debug("[User] 프로필 이미지 등록 완료 - username={}, binaryContentId={}",
                     username, binaryContent.getId());
         }
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
-        UserStatus userStatus = new UserStatus(user, Instant.now());
+        UserStatus userStatus = new UserStatus(savedUser, Instant.now());
         userStatusRepository.save(userStatus);
 
         log.info("[User] 사용자 생성(회원가입) 완료 - userId={}, username={}, hasProfileImage={}",
-                user.getId(), username, hasProfileImage);
-        return userMapper.toDto(user);
+                savedUser.getId(), username, hasProfileImage);
+        return userMapper.toDto(savedUser);
     }
 
     @Override
