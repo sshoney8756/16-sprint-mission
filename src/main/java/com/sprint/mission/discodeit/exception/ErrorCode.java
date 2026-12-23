@@ -16,6 +16,7 @@ public enum ErrorCode {
     // 채널
     CHANNEL_NOT_FOUND(HttpStatus.NOT_FOUND, "채널을 찾을 수 없습니다."),
     PRIVATE_CHANNEL_UPDATE_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "비공개 채널은 수정할 수 없습니다."),
+    PUBLIC_CHANNEL_METADATA_REQUIRED(HttpStatus.BAD_REQUEST, "비공개 채널만 이름과 설명을 생략할 수 있습니다."),
 
     // 메시지
     MESSAGE_NOT_FOUND(HttpStatus.NOT_FOUND, "메시지를 찾을 수 없습니다."),

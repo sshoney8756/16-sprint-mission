@@ -1,6 +1,7 @@
 package com.sprint.mission.discodeit.entity;
 
 import com.sprint.mission.discodeit.entity.base.BaseUpdatableEntity;
+import com.sprint.mission.discodeit.exception.channel.PublicChannelMetadataRequiredException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -32,7 +33,7 @@ public class Channel extends BaseUpdatableEntity {
 
     public Channel(ChannelType type) {
         if (type != ChannelType.PRIVATE)
-            throw new IllegalArgumentException("비공개 채널만 이름과 설명을 생략할 수 있습니다.");
+            throw PublicChannelMetadataRequiredException.withChannelType(type);
         this.type = type;
     }
 
