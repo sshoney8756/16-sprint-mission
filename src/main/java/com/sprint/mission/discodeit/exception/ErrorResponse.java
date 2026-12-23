@@ -8,7 +8,6 @@ import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.validation.BindException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 
 @Schema(description = "에러 응답 DTO")
 @Getter
@@ -40,22 +39,6 @@ public class ErrorResponse {
                 errorCode.name(),
                 errorCode.getMessage(),
                 e.getDetails(),
-                e.getClass().getSimpleName(),
-                errorCode.getStatus().value()
-        );
-    }
-
-    public static ErrorResponse of(ErrorCode errorCode, MethodArgumentNotValidException e) {
-        Map<String, Object> details = new LinkedHashMap<>();
-        e.getFieldErrors().forEach(err ->
-                details.put(err.getField(), err.getDefaultMessage() != null ? err.getDefaultMessage() : "유효하지 않은 값입니다.")
-        );
-
-        return new ErrorResponse(
-                Instant.now(),
-                errorCode.name(),
-                errorCode.getMessage(),
-                details,
                 e.getClass().getSimpleName(),
                 errorCode.getStatus().value()
         );
