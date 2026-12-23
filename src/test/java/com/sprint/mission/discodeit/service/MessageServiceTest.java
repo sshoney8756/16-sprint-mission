@@ -161,6 +161,24 @@ public class MessageServiceTest {
     }
 
     @Test
+    @DisplayName("존재하지 않는 메시지 수정 실패")
+    void updateFailWhenMessageNotFound() {
+        // given
+        UUID messageId = UUID.randomUUID();
+        MessageUpdateRequest request = new MessageUpdateRequest("수정된 메시지");
+
+        given(messageRepository.findById(messageId))
+                .willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> messageService.update(messageId, request))
+                .isInstanceOf(MessageNotFoundException.class);
+
+        then(messageRepository).should().findById(messageId);
+        then(messageMapper).shouldHaveNoInteractions();
+    }
+
+    @Test
     @DisplayName("메시지 삭제 성공")
     void deleteSuccess() {
         // given
