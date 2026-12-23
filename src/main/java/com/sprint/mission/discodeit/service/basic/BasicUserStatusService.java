@@ -48,11 +48,11 @@ public class BasicUserStatusService implements UserStatusService {
         }
 
         UserStatus userStatus = new UserStatus(user, lastActiveTime);
-        userStatusRepository.save(userStatus);
+        UserStatus savedUserStatus = userStatusRepository.save(userStatus);
 
         log.info("[UserStatus] 사용자 상태 생성 완료 - userStatusId={}, userId={}, lastActiveTime={}",
-                userStatus.getId(), userId, lastActiveTime);
-        return mapper.toDto(userStatus);
+                savedUserStatus.getId(), userId, lastActiveTime);
+        return mapper.toDto(savedUserStatus);
     }
 
     @Override

@@ -76,12 +76,12 @@ public class BasicMessageService implements MessageService {
             log.debug("[Message] 메시지 첨부파일 연결 완료 - attachmentCount={}", binaryContents.size());
         }
 
-        messageRepository.save(message);
+        Message savedMessage = messageRepository.save(message);
 
         log.info("[Message] 메시지 생성 완료 - messageId={}, channelId={}, authorId={}, attachmentCount={}",
-                message.getId(), channelId, authorId, attachmentCount);
+                savedMessage.getId(), channelId, authorId, attachmentCount);
 
-        return messageMapper.toDto(message);
+        return messageMapper.toDto(savedMessage);
     }
 
     @Override

@@ -63,11 +63,11 @@ public class BasicReadStatusService implements ReadStatusService {
         }
 
         ReadStatus readStatus = new ReadStatus(user, channel);
-        readStatusRepository.save(readStatus);
+        ReadStatus savedReadStatus = readStatusRepository.save(readStatus);
 
         log.info("[ReadStatus] 채널 참여(읽음 상태 생성) 완료 - readStatusId={}, userId={}, channelId={}",
-                readStatus.getId(), userId, channelId);
-        return readStatusMapper.toDto(readStatus);
+                savedReadStatus.getId(), userId, channelId);
+        return readStatusMapper.toDto(savedReadStatus);
     }
 
     @Override

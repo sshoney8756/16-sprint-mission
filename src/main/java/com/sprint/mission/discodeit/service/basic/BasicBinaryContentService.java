@@ -46,19 +46,19 @@ public class BasicBinaryContentService implements BinaryContentService {
                 fileName, size, contentType);
 
         BinaryContent binaryContent = new BinaryContent(fileName, size, contentType);
-        binaryContentRepository.save(binaryContent);
+        BinaryContent savedBinaryContent = binaryContentRepository.save(binaryContent);
 
         try {
-            storage.put(binaryContent.getId(), multipartFile.getBytes());
+            storage.put(savedBinaryContent.getId(), multipartFile.getBytes());
         } catch (IOException e) {
             log.error("[BinaryContent] 파일 바이트 읽기/스토리지 저장 실패 - id={}, fileName={}, size={}bytes",
-                    binaryContent.getId(), fileName, size, e);
+                    savedBinaryContent.getId(), fileName, size, e);
             throw BinaryContentReadException.of(fileName, e);
         }
 
         log.info("[BinaryContent] 파일 저장 완료 - id={}, fileName={}, size={}bytes",
-                binaryContent.getId(), fileName, size);
-        return binaryContent;
+                savedBinaryContent.getId(), fileName, size);
+        return savedBinaryContent;
     }
 
     @Override
