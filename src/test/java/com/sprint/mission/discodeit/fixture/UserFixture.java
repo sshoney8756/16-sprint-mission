@@ -14,8 +14,9 @@ public class UserFixture {
         return new UserUpdateRequest("이자바", null, "qwer123@!");
     }
 
-    public static User createUser(UserCreateRequest createRequest) {
+    public static User createUser() {
         UUID fixedId = UUID.randomUUID();
+        UserCreateRequest createRequest = createRequest();
 
         return new User(createRequest.username(), createRequest.email(), createRequest.password()) {
             @Override
@@ -25,11 +26,10 @@ public class UserFixture {
         };
     }
 
-    public static User createUser() {
+    public static User createUserWithNameAndEmail(String name, String email) {
         UUID fixedId = UUID.randomUUID();
-        UserCreateRequest createRequest = createRequest();
 
-        return new User(createRequest.username(), createRequest.email(), createRequest.password()) {
+        return new User(name, email, "asdf1234!@") {
             @Override
             public UUID getId() {
                 return fixedId;
