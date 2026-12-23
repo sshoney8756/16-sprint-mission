@@ -69,11 +69,13 @@ public class UserServiceTest {
     void createUser_without_profileImage_success() {
         // given
         UserCreateRequest request = UserFixture.createRequest();
+        User user = UserFixture.createUser();
+        UserStatus userStatus = UserStatusFixture.createUserStatus(user);
 
         given(userRepository.save(any(User.class)))
-                .willAnswer(invocation -> invocation.getArgument(0));
+                .willReturn(user);
         given(userStatusRepository.save(any(UserStatus.class)))
-                .willAnswer(invocation -> invocation.getArgument(0));
+                .willReturn(userStatus);
 
         //when
         UserDto userDto = userService.create(request, null);
@@ -92,13 +94,18 @@ public class UserServiceTest {
         // given
         UserCreateRequest request = UserFixture.createRequest();
         MockMultipartFile profileImage = BinaryContentFixture.createMultipartFile();
+        BinaryContent binaryContent = BinaryContentFixture.createBinaryContent();
+        User user = UserFixture.createUser();
+        UserStatus userStatus = UserStatusFixture.createUserStatus(user);
+
+        user.setProfile(binaryContent);
 
         given(binaryContentService.createAndSaveEntityFromMultipartFile(profileImage))
-                .willReturn(BinaryContentFixture.createBinaryContent());
+                .willReturn(binaryContent);
         given(userRepository.save(any(User.class)))
-                .willAnswer(invocation -> invocation.getArgument(0));
+                .willReturn(user);
         given(userStatusRepository.save(any(UserStatus.class)))
-                .willAnswer(invocation -> invocation.getArgument(0));
+                .willReturn(userStatus);
 
         //when
         UserDto userDto = userService.create(request, profileImage);
