@@ -54,11 +54,11 @@ public class BasicChannelService implements ChannelService {
         log.debug("[Channel] 공개 채널 생성 시작 - name={}", name);
 
         Channel channel = new Channel(name, description, ChannelType.PUBLIC);
-        channelRepository.save(channel);
+        Channel savedChannel = channelRepository.save(channel);
 
-        log.info("[Channel] 공개 채널 생성 완료 - channelId={}, name={}", channel.getId(), name);
+        log.info("[Channel] 공개 채널 생성 완료 - channelId={}, name={}", savedChannel.getId(), name);
 
-        return channelMapper.toDto(channel, List.of(), List.of());
+        return channelMapper.toDto(savedChannel, List.of(), List.of());
     }
 
     @Override
@@ -77,15 +77,15 @@ public class BasicChannelService implements ChannelService {
             throw UserNotFoundException.withIds(distinctUserIds);
         }
 
-        channelRepository.save(channel);
+        Channel savedChannel = channelRepository.save(channel);
 
-        List<ReadStatus> readStatuses = users.stream().map(user -> new ReadStatus(user, channel)).toList();
+        List<ReadStatus> readStatuses = users.stream().map(user -> new ReadStatus(user, savedChannel)).toList();
         readStatusRepository.saveAll(readStatuses);
 
         log.info("[Channel] 비공개 채널 생성 완료 - channelId={}, participantCount={}",
-                channel.getId(), users.size());
+                savedChannel.getId(), users.size());
 
-        return channelMapper.toDto(channel, readStatuses, List.of());
+        return channelMapper.toDto(savedChannel, readStatuses, List.of());
     }
 
     @Override
