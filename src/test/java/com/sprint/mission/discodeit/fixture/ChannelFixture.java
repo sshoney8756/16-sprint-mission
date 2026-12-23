@@ -30,6 +30,8 @@ public class ChannelFixture {
     }
 
     public static Channel createPublicChannel() {
+        UUID fixedId = UUID.randomUUID();
+
         return new Channel(
                 "위클리 페이퍼",
                 "매주 위클리 페이퍼 토픽을 제공하는 채널입니다.",
@@ -37,16 +39,18 @@ public class ChannelFixture {
         ) {
             @Override
             public UUID getId() {
-                return UUID.randomUUID();
+                return fixedId;
             }
         };
     }
 
     public static Channel createPrivateChannel() {
+        UUID fixedId = UUID.randomUUID();
+
         return new Channel(ChannelType.PRIVATE) {
             @Override
             public UUID getId() {
-                return UUID.randomUUID();
+                return fixedId;
             }
         };
     }
