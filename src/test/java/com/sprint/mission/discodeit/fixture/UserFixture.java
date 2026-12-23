@@ -1,5 +1,6 @@
 package com.sprint.mission.discodeit.fixture;
 
+import com.sprint.mission.discodeit.dto.UserDto;
 import com.sprint.mission.discodeit.dto.user.UserCreateRequest;
 import com.sprint.mission.discodeit.dto.user.UserUpdateRequest;
 import com.sprint.mission.discodeit.entity.User;
@@ -35,5 +36,25 @@ public class UserFixture {
                 return fixedId;
             }
         };
+    }
+
+    public static UserDto createUserDto() {
+        return new UserDto(
+                UUID.randomUUID(),
+                "김코드",
+                "kimcode1234@codeit.com",
+                BinaryContentFixture.createBinaryContentDto(),
+                true
+        );
+    }
+
+    public static UserDto createUserDto(User user) {
+        return new UserDto(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                BinaryContentFixture.createBinaryContentDto(),
+                true
+        );
     }
 }

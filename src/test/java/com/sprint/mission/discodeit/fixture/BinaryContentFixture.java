@@ -1,7 +1,9 @@
 package com.sprint.mission.discodeit.fixture;
 
+import com.sprint.mission.discodeit.dto.BinaryContentDto;
 import com.sprint.mission.discodeit.entity.BinaryContent;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import org.springframework.mock.web.MockMultipartFile;
 
 public class BinaryContentFixture {
@@ -16,5 +18,14 @@ public class BinaryContentFixture {
 
     public static BinaryContent createBinaryContent() {
         return new BinaryContent("profile.png", 3554L, "image/png");
+    }
+
+    public static BinaryContentDto createBinaryContentDto() {
+        return new BinaryContentDto(
+                UUID.randomUUID(),
+                "profile.png",
+                3554L,
+                "image/png"
+        );
     }
 }
