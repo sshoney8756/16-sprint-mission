@@ -43,7 +43,7 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
             Files.createDirectories(root);
             log.info("[Storage] 로컬 스토리지 디렉토리 초기화 완료 - rootPath={}", root.toAbsolutePath());
         } catch (IOException e) {
-            log.error("[Storage] 로컬 스토리지 디렉토리 초기화 실패 - rootPath={}", root.toAbsolutePath(), e);
+            log.debug("[Storage] 로컬 스토리지 디렉토리 초기화 실패 - rootPath={}", root.toAbsolutePath());
             throw StorageIoException.of("init", e);
         }
     }
@@ -62,7 +62,7 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
             Files.write(path, bytes);
             log.debug("[Storage] 파일 쓰기 완료 - id={}, path={}", id, path);
         } catch (IOException e) {
-            log.error("[Storage] 파일 쓰기 I/O 오류 - id={}, path={}", id, path, e);
+            log.debug("[Storage] 파일 쓰기 I/O 오류 - id={}, path={}", id, path);
             throw StorageIoException.of("put", id, e);
         }
         return id;
@@ -81,7 +81,7 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
         try {
             return Files.newInputStream(path);
         } catch (IOException e) {
-            log.error("[Storage] 파일 스트림 열기 I/O 오류 - id={}, path={}", id, path, e);
+            log.debug("[Storage] 파일 스트림 열기 I/O 오류 - id={}, path={}", id, path);
             throw StorageIoException.of("get", id, e);
         }
     }
