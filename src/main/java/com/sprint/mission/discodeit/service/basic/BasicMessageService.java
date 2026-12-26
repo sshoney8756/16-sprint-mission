@@ -149,14 +149,8 @@ public class BasicMessageService implements MessageService {
                     return MessageNotFoundException.withId(id);
                 });
 
-        List<BinaryContent> attachments = message.getAttachments();
-        int attachmentCount = attachments.size();
-
-        binaryContentRepository.deleteAll(attachments);
         messageRepository.delete(message);
 
-        log.debug("[Message] 메시지 첨부파일 메타데이터 삭제 완료 - messageId={}, deletedAttachmentCount={}",
-                id, attachmentCount);
         log.info("[Message] 메시지 삭제 완료 - messageId={}, channelId={}", id, message.getChannel().getId());
     }
 }
