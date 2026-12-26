@@ -66,7 +66,7 @@ public interface UserControllerDocs {
                     description = "사용자가 성공적으로 등록됨"
             ),
             @ApiResponse(
-                    responseCode = "400",
+                    responseCode = "409",
                     description = "같은 이름 또는 이메일의 사용자가 이미 존재함",
                     content = @Content(schema = @Schema(
                             implementation = ErrorResponse.class
