@@ -237,4 +237,98 @@ public class UserServiceTest {
         then(readStatusRepository).should(never()).deleteAll(anyList());
         then(userRepository).should(never()).delete(any(User.class));
     }
+
+    @Test
+    @DisplayName("사용자 ID로 사용자가 정상적으로 조회된다.")
+    void findById_success() {
+        // given
+        User user = UserFixture.createUser();
+        UserStatusFixture.createUserStatus(user);
+
+        given(userRepository.findById(user.getId())).willReturn(Optional.of(user));
+
+        // when
+        UserDto userDto = userService.findById(user.getId());
+
+        // then
+        assertThat(userDto.id()).isEqualTo(user.getId());
+        assertThat(userDto.username()).isEqualTo(user.getUsername());
+        assertThat(userDto.email()).isEqualTo(user.getEmail());
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 사용자 ID로 조회하면 예외가 발생한다.")
+    void findById_fail_userNotFound() {
+        // given
+        UUID userId = UUID.randomUUID();
+
+        given(userRepository.findById(userId)).willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> userService.findById(userId))
+                .isInstanceOf(UserNotFoundException.class);
+
+        then(userMapper).should(never()).toDto(any(User.class));
+    }
+
+    @Test
+    @DisplayName("본인의 이름과 이메일을 유지한 수정은 중복으로 처리되지 않는다.")
+    void updateUser_success_keepOwnUsernameAndEmail() {
+        // given
+        User user = UserFixture.createUser();
+        UserStatusFixture.createUserStatus(user);
+        UserUpdateRequest request =
+                new UserUpdateRequest(user.getUsername(), user.getEmail(), "newPassword123");
+
+        given(userRepository.findById(user.getId())).willReturn(Optional.of(user));
+        given(userRepository.findByUsername(request.newUsername())).willReturn(Optional.of(user));
+        given(userRepository.findByEmail(request.newEmail())).willReturn(Optional.of(user));
+
+        // when
+        UserDto userDto = userService.update(user.getId(), request, null);
+
+        // then
+        assertThat(userDto.username()).isEqualTo(request.newUsername());
+        assertThat(userDto.email()).isEqualTo(request.newEmail());
+        assertThat(user.getPassword()).isEqualTo(request.newPassword());
+        then(binaryContentService).should(never()).createAndSaveEntityFromMultipartFile(any());
+    }
+
+    @Test
+    @DisplayName("다른 사용자가 사용 중인 이름으로 수정하면 예외가 발생한다.")
+    void updateUser_fail_duplicateUsername() {
+        // given
+        User user = UserFixture.createUser();
+        UserUpdateRequest request = UserFixture.updateRequest();
+        User otherUser = UserFixture.createUserWithNameAndEmail(request.newUsername(), "other@codeit.com");
+
+        given(userRepository.findById(user.getId())).willReturn(Optional.of(user));
+        given(userRepository.findByUsername(request.newUsername())).willReturn(Optional.of(otherUser));
+
+        // when & then
+        assertThatThrownBy(() -> userService.update(user.getId(), request, null))
+                .isInstanceOf(DuplicateUserException.class);
+
+        then(userRepository).should(never()).findByEmail(any());
+    }
+
+    @Test
+    @DisplayName("다른 사용자가 사용 중인 이메일로 수정하면 예외가 발생한다.")
+    void updateUser_fail_duplicateEmail() {
+        // given
+        User user = UserFixture.createUser();
+        String originalEmail = user.getEmail();
+        UserUpdateRequest request = UserFixture.updateRequestWithEmail(user.getEmail());
+        User otherUser = UserFixture.createUserWithNameAndEmail("다른사용자", request.newEmail());
+
+        given(userRepository.findById(user.getId())).willReturn(Optional.of(user));
+        given(userRepository.findByUsername(request.newUsername())).willReturn(Optional.empty());
+        given(userRepository.findByEmail(request.newEmail())).willReturn(Optional.of(otherUser));
+
+        // when & then
+        assertThatThrownBy(() -> userService.update(user.getId(), request, null))
+                .isInstanceOf(DuplicateUserException.class);
+
+        assertThat(user.getEmail()).isEqualTo(originalEmail);
+    }
 }

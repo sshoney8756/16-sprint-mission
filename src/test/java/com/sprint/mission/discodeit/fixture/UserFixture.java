@@ -15,6 +15,11 @@ public class UserFixture {
         return new UserUpdateRequest("이자바", null, "qwer123@!");
     }
 
+    public static UserUpdateRequest updateRequestWithEmail(String email) {
+        return new UserUpdateRequest("이자바", email, "qwer123@!");
+    }
+
+
     public static User createUser() {
         UUID fixedId = UUID.randomUUID();
         UserCreateRequest createRequest = createRequest();
