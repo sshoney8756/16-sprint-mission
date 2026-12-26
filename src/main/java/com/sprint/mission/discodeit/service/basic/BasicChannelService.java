@@ -149,8 +149,8 @@ public class BasicChannelService implements ChannelService {
         List<Message> messages = messageRepository.findAllByChannelId(id);
         List<ReadStatus> readStatuses = readStatusRepository.findAllByChannelId(id);
 
-        messageRepository.deleteAll(messageRepository.findAllByChannelId(id));
-        readStatusRepository.deleteAll(readStatusRepository.findAllByChannelId(id));
+        messageRepository.deleteAll(messages);
+        readStatusRepository.deleteAll(readStatuses);
         channelRepository.delete(channel);
 
         log.debug("[Channel] 채널 연관 데이터 삭제 완료 - channelId={}, deletedMessages={}, deletedReadStatuses={}",
