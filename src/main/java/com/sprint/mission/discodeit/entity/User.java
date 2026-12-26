@@ -27,7 +27,7 @@ public class User extends BaseUpdatableEntity {
     private String password;
 
     @Setter
-    @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
     @JoinColumn(name = "profile_id", unique = true)
     private BinaryContent profile;
 
