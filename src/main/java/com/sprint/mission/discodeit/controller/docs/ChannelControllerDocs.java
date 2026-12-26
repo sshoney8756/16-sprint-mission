@@ -76,7 +76,7 @@ public interface ChannelControllerDocs {
     })
     @PatchMapping("/{channelId}")
     ResponseEntity<ChannelDto> updatePublicChannel(@Parameter(description = "수정할 공개 채널 ID") @NotNull @PathVariable UUID channelId,
-                                                   @RequestBody PublicChannelUpdateRequest updateRequest);
+                                                   @Valid @RequestBody PublicChannelUpdateRequest updateRequest);
 
     @Operation(summary = "사용자가 참여 중인 채널 전체 조회")
     @ApiResponses(value = {
