@@ -5,6 +5,11 @@ spring:
     active: dev
   jpa:
     open-in-view: false
+  boot:
+    admin:
+      client:
+        instance:
+          name: discodeit
 
 management:
   endpoints:
