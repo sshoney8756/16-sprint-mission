@@ -90,7 +90,7 @@ public interface MessageControllerDocs {
     })
     @PatchMapping("/{messageId}")
     ResponseEntity<MessageDto> updateMessage(@Parameter(description = "메세지 ID") @NotNull @PathVariable UUID messageId,
-                                             @RequestBody MessageUpdateRequest updateRequest);
+                                             @Valid @RequestBody MessageUpdateRequest updateRequest);
 
     @Operation(summary = "메세지 삭제")
     @ApiResponses(value = {
