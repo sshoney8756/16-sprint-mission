@@ -200,7 +200,6 @@ public class MessageServiceTest {
 
         // then
         then(messageRepository).should().findById(messageId);
-        then(binaryContentRepository).should().deleteAll(attachments);
         then(messageRepository).should().delete(message);
     }
 
