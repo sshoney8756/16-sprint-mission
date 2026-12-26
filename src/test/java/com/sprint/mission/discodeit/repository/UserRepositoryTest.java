@@ -3,7 +3,6 @@ package com.sprint.mission.discodeit.repository;
 
 import com.sprint.mission.discodeit.entity.User;
 import java.time.Instant;
-import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,13 +25,16 @@ public class UserRepositoryTest {
 
     @Test
     @DisplayName("커서 이전에 생성된 사용자를 생성일 내림차순으로 조회한다")
-    void findAllByCreatedAtLessThanOrderByCreatedAtDesc_Success() {
+    void findAllByCreatedAtLessThanOrderByCreatedAtDesc_Success() throws InterruptedException {
         // given
-        User user1 = new User("user1", "user1@test.com", "password");
-        User user2 = new User("user2", "user2@test.com", "password");
-        User user3 = new User("user3", "user3@test.com", "password");
+        userRepository.save(new User("user1", "user1@test.com", "password"));
+        Thread.sleep(20);
 
-        userRepository.saveAll(List.of(user1, user2, user3));
+        userRepository.save(new User("user2", "user2@test.com", "password"));
+        Thread.sleep(20);
+
+        userRepository.save(new User("user3", "user3@test.com", "password"));
+
         userRepository.flush();
 
         Instant cursor = Instant.now().plusSeconds(10);
