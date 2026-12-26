@@ -63,13 +63,15 @@ class UserApiIntegrationTest {
     @Value("${discodeit.storage.local.root-path}")
     private Path storageRoot;
 
-    // 생성
+    // ===== 생성 =====
 
     @Test
     @DisplayName("프로필 이미지와 함께 사용자를 생성하면 DB와 저장소에 반영된다")
     void createUser_success() throws Exception {
+        // given
         UserCreateRequest request = new UserCreateRequest("kim", "kim@test.com", "password123");
 
+        // when & then
         mockMvc.perform(multipart(BASE_URL)
                         .file(jsonPart("userCreateRequest", request))
                         .file(profilePart()))
@@ -81,6 +83,7 @@ class UserApiIntegrationTest {
                 .andExpect(jsonPath("$.profile.fileName").value("profile.png"))
                 .andExpect(jsonPath("$.online").value(true));
 
+        // then
         flushAndClear();
 
         User saved = userRepository.findByUsername("kim").orElseThrow();
@@ -92,33 +95,39 @@ class UserApiIntegrationTest {
     @Test
     @DisplayName("이미 사용 중인 이메일로 생성하면 409를 반환한다")
     void createUser_duplicateEmail() throws Exception {
+        // given
         saveUser("kim", "kim@test.com");
         flushAndClear();
         UserCreateRequest request = new UserCreateRequest("lee", "kim@test.com", "password123");
 
+        // when & then
         mockMvc.perform(multipart(BASE_URL)
                         .file(jsonPart("userCreateRequest", request)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DUPLICATE_EMAIL"));
 
+        // then
         assertThat(userRepository.count()).isEqualTo(1);
     }
 
-    // 수정
+    // ===== 수정 =====
 
     @Test
     @DisplayName("사용자 정보를 수정하면 DB에 반영된다")
     void updateUser_success() throws Exception {
+        // given
         UUID userId = saveUser("kim", "kim@test.com").getId();
         flushAndClear();
         UserUpdateRequest request = new UserUpdateRequest("newKim", "new@test.com", "newPassword1");
 
+        // when & then
         mockMvc.perform(multipart(HttpMethod.PATCH, BASE_URL + "/{userId}", userId)
                         .file(jsonPart("userUpdateRequest", request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("newKim"))
                 .andExpect(jsonPath("$.email").value("new@test.com"));
 
+        // then
         flushAndClear();
 
         User updated = userRepository.findById(userId).orElseThrow();
@@ -130,19 +139,22 @@ class UserApiIntegrationTest {
     @Test
     @DisplayName("존재하지 않는 사용자를 수정하면 404를 반환한다")
     void updateUser_notFound() throws Exception {
+        // given
         UserUpdateRequest request = new UserUpdateRequest("newKim", null, null);
 
+        // when & then
         mockMvc.perform(multipart(HttpMethod.PATCH, BASE_URL + "/{userId}", UUID.randomUUID())
                         .file(jsonPart("userUpdateRequest", request)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("USER_NOT_FOUND"));
     }
 
-    // 삭제
+    // ===== 삭제 =====
 
     @Test
     @DisplayName("사용자를 삭제하면 상태 정보와 프로필 메타데이터도 삭제된다")
     void deleteUser_success() throws Exception {
+        // given
         BinaryContent profile = binaryContentRepository.save(
                 new BinaryContent("profile.png", 3L, MediaType.IMAGE_PNG_VALUE));
         User user = saveUser("kim", "kim@test.com");
@@ -151,9 +163,11 @@ class UserApiIntegrationTest {
         UUID profileId = profile.getId();
         flushAndClear();
 
+        // when & then
         mockMvc.perform(delete(BASE_URL + "/{userId}", userId))
                 .andExpect(status().isNoContent());
 
+        // then
         flushAndClear();
 
         assertThat(userRepository.existsById(userId)).isFalse();
@@ -164,20 +178,23 @@ class UserApiIntegrationTest {
     @Test
     @DisplayName("존재하지 않는 사용자를 삭제하면 404를 반환한다")
     void deleteUser_notFound() throws Exception {
+        // when & then
         mockMvc.perform(delete(BASE_URL + "/{userId}", UUID.randomUUID()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("USER_NOT_FOUND"));
     }
 
-    // 목록 조회
+    // ===== 목록 조회 =====
 
     @Test
     @DisplayName("사용자 목록을 온라인 상태와 함께 조회한다")
     void findAllUsers_success() throws Exception {
+        // given
         saveUser("kim", "kim@test.com");
         saveUser("lee", "lee@test.com");
         flushAndClear();
 
+        // when & then
         mockMvc.perform(get(BASE_URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(2))
@@ -188,12 +205,13 @@ class UserApiIntegrationTest {
     @Test
     @DisplayName("사용자가 없으면 빈 목록을 반환한다")
     void findAllUsers_empty() throws Exception {
+        // when & then
         mockMvc.perform(get(BASE_URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isEmpty());
     }
 
-    // 생성 메서드
+    // ===== 헬퍼 =====
 
     private User saveUser(String username, String email) {
         User user = userRepository.save(new User(username, email, "password123"));
@@ -201,16 +219,24 @@ class UserApiIntegrationTest {
         return user;
     }
 
-    private MockMultipartFile jsonPart(String name, Object value) {
+    private MockMultipartFile jsonPart(String name, Object value) throws Exception {
         return new MockMultipartFile(
-                name, "", MediaType.APPLICATION_JSON_VALUE, objectMapper.writeValueAsBytes(value));
+                name,
+                "",
+                MediaType.APPLICATION_JSON_VALUE,
+                objectMapper.writeValueAsBytes(value)
+        );
     }
 
     private MockMultipartFile profilePart() {
         return new MockMultipartFile(
-                "profile", "profile.png", MediaType.IMAGE_PNG_VALUE, new byte[]{1, 2, 3});
+                "profile",
+                "profile.png",
+                MediaType.IMAGE_PNG_VALUE,
+                new byte[]{1, 2, 3});
     }
 
+    // 1차 캐시를 비워, 검증할 때 DB에서 다시 읽도록 합니다.
     private void flushAndClear() {
         em.flush();
         em.clear();
